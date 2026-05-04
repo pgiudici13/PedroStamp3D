@@ -1,0 +1,1259 @@
+# PDR DI DESIGN - PedroStamp3D
+
+## 1. INTRODUZIONE
+
+### 1.1 Scopo del Documento
+Questo Product Requirements Document (PDR) definisce i requisiti di design, funzionali e tecnici per lo sviluppo di "PedroStamp3D", una piattaforma web dedicata all'organizzazione e gestione di richieste di stampe 3D. Il documento serve come guida completa per la creazione della landing page e del sistema di gestione, permettendo a un AI code editor di costruire l'intera applicazione in modo autonomo seguendo queste specifiche.
+
+### 1.2 Obiettivi del Progetto
+PedroStamp3D è una piattaforma web che permette agli utenti di richiedere stampe 3D in modo completamente gratuito, con un sistema di priorità basato su piani utente differenziati. Gli obiettivi principali sono:
+
+- Fornire un sistema intuitivo per richiedere stampe 3D personalizzate
+- Implementare 5 piani utente diversi che determinano i crediti e la priorità delle richieste
+- Creare una dashboard amministrativa completa per gestire tutte le richieste
+- Permettere aggiornamenti in tempo reale dello stato delle stampe
+- Garantire un'interfaccia utente esteticamente premium e moderna
+- Utilizzare un database locale integrato nei file del progetto
+
+### 1.3 Descrizione Generale del Sito
+Il sito si compone di due viste principali:
+1. **Landing Page / Vista Utente**: Accessibile a tutti gli utenti registrati, permette la visualizzazione dei piani, l'invio di richieste di stampa 100% GRATUITE e il monitoraggio dello stato delle proprie stampe. Gli utenti accedono tramite ID e password forniti dall'admin.
+2. **Dashboard Admin**: Riservata all'amministratore (Pedro), fornisce una panoramica completa di tutte le richieste, permette di creare account utente (assegnando nome, ID e password), gestire utenti, assegnare priorità basate sui crediti, aggiornare lo stato delle stampe e gestire la libreria dei colori PLA disponibili.
+
+**IMPORTANTE: TUTTO IL SERVIZIO È 100% GRATUITO** - Non ci sono costi per gli utenti, neanche per il materiale di stampa. I piani determinano solo la priorità delle richieste e il numero di crediti disponibili.
+
+**MATERIALE DISPONIBILE**: Solo filamento PLA in vari colori. L'admin gestisce la libreria dei colori disponibili (aggiunge/rimuove colori manualmente). Gli utenti selezionano il colore desiderato al momento della richiesta.
+
+Il sistema utilizza un database locale (SQLite) integrato direttamente nei file del progetto, eliminando la necessità di server esterni o configurazioni complesse.
+
+## 2. ISPIRAZIONI DI DESIGN
+
+### 2.1 Analisi delle Immagini Fornite
+
+#### Immagine 1 - Dashboard Finanziaria (Versione Scura)
+Questa immagine mostra una dashboard finanziaria con un design moderno e pulito. Elementi chiave:
+- Layout a griglia con card multiple che mostrano diverse metriche
+- Grafici e visualizzazioni dati integrate
+- Sidebar di navigazione a sinistra
+- Colori scuri con accenti sottili (verde/blu per indicatori positivi)
+- Tipografia chiara e leggibile su sfondo scuro
+- Spaziatura generosa tra elementi
+- Bordi sottili e ombre delicate per definire le card
+
+**Adattamento per PedroStamp3D**: La dashboard admin seguirà questo stile ma in versione completamente scura. Le card mostreranno metriche come "Richieste in attesa", "In lavorazione", "Pronte per consegna", "Utenti attivi". I grafici visualizzeranno tendenze delle richieste nel tempo.
+
+#### Immagine 2 - Sito AI Agent (Schermata PC)
+Questa immagine mostra un sito web con sfondo scuro e accenti verdi. Elementi chiave:
+- Hero section con headline grande e prominente in bianco
+- Sottotitolo descrittivo in grigio chiaro
+- Call-to-action con accento verde brillante
+- Pattern di sfondo pixelato/reticolare sottile in toni scuri
+- Navigazione pulita con logo a sinistra e link a destra
+- Input field per interazione utente
+- Design minimalista ma con personalità
+
+**Adattamento per PedroStamp3D**: La homepage utilizzerà questo stile per la hero section e l'atmosfera generale. Sfondo scuro con pattern reticolare sottile, headline grande in bianco, accenti in un colore distintivo (verde menta o ciano), CTA prominente.
+
+#### Immagine 3 - ELYSE (Architettura di Lusso)
+Questa immagine mostra un sito di architettura di lusso con tipografia elegante. Elementi chiave:
+- Font serif elegante e grande per il titolo principale ("ELYSE")
+- Navigazione minimalista con link in maiuscolo
+- Layout asimmetrico ma bilanciato
+- Uso sapiente dello spazio bianco (o in questo caso, spazio scuro)
+- Testo descrittivo secondario posizionato strategicamente
+- Attenzione ai dettagli tipografici
+
+**Adattamento per PedroStamp3D**: La homepage incorporerà l'eleganza tipografica di questa immagine. Il titolo "PedroStamp3D" userà un font serif o display font elegante, mentre il resto del contenuto userà un sans-serif moderno per leggibilità. La struttura della pagina seguirà l'approccio minimalista con spaziature generose.
+
+### 2.2 Principi di Design Estratti
+
+Dall'analisi delle tre immagini emergono questi principi fondamentali:
+
+1. **Dark Mode Premium**: Tutte le viste utilizzeranno una palette scura sofisticata, non nero puro ma toni di grigio scuro (es. #0a0a0a, #111111, #1a1a1a).
+
+2. **Tipografia Gerarchica**: Uso di font diversi per creare gerarchia visiva - un font display/serif per titoli principali, un sans-serif moderno per il corpo del testo.
+
+3. **Spaziatura Generosa**: White space (o "dark space") abbondante tra sezioni e elementi per creare un look arioso e premium.
+
+4. **Accenti Limitati**: Massimo 1-2 colori accento usati con parsimonia per CTA e highlight importanti.
+
+5. **Pattern Sottili**: Texture di sfondo delicate (griglie, pixel patterns) che aggiungono profondità senza distrarre.
+
+6. **Card-Based Layout**: Contenuti organizzati in card con bordi sottili e ombre delicate.
+
+7. **Animazioni Morbide**: Transizioni fade-in, hover leggeri, micro-movimenti che aggiungono vita senza essere invadenti.
+
+8. **Minimalismo Funzionale**: Ogni elemento ha uno scopo chiaro; niente decorazioni superflue.
+
+## 3. LINEE GUIDA VISIVE
+
+### 3.1 Tipografia
+
+**Font Principali:**
+- **Titoli Display (H1, H2 hero)**: "Playfair Display" o "Cormorant Garamond" - font serif elegante ispirato all'immagine ELYSE
+- **Titoli Secondari (H3, H4)**: "Inter" o "SF Pro Display" - sans-serif moderno
+- **Corpo del testo**: "Inter" o "system-ui" - massima leggibilità
+- **Codice/Technical**: "JetBrains Mono" o "Fira Code" - per snippet di codice nella sezione tecnica
+
+**Pesi e Dimensioni:**
+
+| Elemento | Font | Peso | Dimensione | Line-height | Letter-spacing |
+|----------|------|------|-------------|-------------|----------------|
+| H1 (Hero) | Playfair Display | Regular (400) | 64-72px | 1.1 | -0.02em |
+| H2 (Section) | Playfair Display | Regular (400) | 48-56px | 1.2 | -0.01em |
+| H3 (Card Title) | Inter | SemiBold (600) | 24-28px | 1.3 | 0 |
+| H4 (Subsection) | Inter | Medium (500) | 18-20px | 1.4 | 0 |
+| Body | Inter | Regular (400) | 16px | 1.6 | 0 |
+| Caption/Small | Inter | Regular (400) | 14px | 1.5 | 0.01em |
+| Button | Inter | SemiBold (600) | 16px | 1.4 | 0.02em |
+
+**Regole di Spaziatura:**
+- Line-height generoso (1.4-1.6) per leggibilità su sfondo scuro
+- Letter-spacing leggermente negativo per titoli grandi (-0.01em a -0.02em) per look premium
+- Letter-spacing positivo per testo piccolo (0.01-0.02em) per leggibilità
+- Margin-bottom: 1rem per paragrafi, 1.5-2rem per titoli
+
+### 3.2 Colori
+
+**Palette Principale (Scala di Grigi - Dark Mode):**
+
+| Nome | Hex | Uso |
+|------|-----|-----|
+| Background Primary | #0a0a0a | Sfondo principale di tutto il sito |
+| Background Secondary | #111111 | Card, sezioni alternate |
+| Background Tertiary | #1a1a1a | Hover states, elementi interattivi |
+| Border Subtle | #222222 | Bordi card, separatori |
+| Border Medium | #333333 | Bordi input, elementi focus |
+| Text Primary | #ffffff | Titoli principali, testo prominente |
+| Text Secondary | #a0a0a0 | Corpo del testo, descrizioni |
+| Text Tertiary | #666666 | Caption, testo secondario |
+| Text Muted | #444444 | Placeholder, testo disabilitato |
+
+**Colori Accento:**
+
+| Nome | Hex | Uso |
+|------|-----|-----|
+| Accent Primary | #00d4aa (Verde Menta) | CTA principali, highlight importanti |
+| Accent Secondary | #00a8ff (Ciano) | Link, stati attivi, indicatori |
+| Accent Success | #22c55e | Stati positivi (completato, pronto) |
+| Accent Warning | #f59e0b | Stati di avviso (in lavorazione) |
+| Accent Error | #ef4444 | Stati di errore, cancellazioni |
+
+**Regole di Contrasto e Uso:**
+- Il colore accento verde menta (#00d4aa) viene usato SOLO per:
+  - Pulsanti CTA principali ("Richiedi Stampa", "Inizia Gratis")
+  - Badge di stato "Pronta per consegna"
+  - Highlight di numeri importanti nelle statistiche
+- Il colore accento ciano (#00a8ff) viene usato per:
+  - Link nel testo
+  - Stati hover su link e bottoni secondari
+  - Indicatori di attività
+- Tutti gli altri elementi usano la scala di grigi
+- Contrast ratio minimo 4.5:1 per testo leggibile (WCAG AA)
+- Sfondo delle card sempre #111111 con bordo #222222
+- Hover sulle card: background #1a1a1a, bordo #333333
+
+### 3.3 Layout & Griglie
+
+**Larghezza Massima del Contenuto:**
+- Desktop (1280px+): max-width 1200px per contenuto principale
+- Tablet (768px-1279px): max-width 90% con padding laterale 32px
+- Mobile (<768px): max-width 100% con padding laterale 20px
+
+**Sistema di Colonne:**
+- Griglia a 12 colonne per layout complessi
+- Gap tra colonne: 24px (desktop), 16px (tablet), 12px (mobile)
+- Layout responsive con breakpoint a 768px e 1280px
+
+**Spaziature Verticali tra Sezioni:**
+- Hero → Sezione successiva: 120px
+- Sezione standard → Sezione standard: 100px
+- Sezione con sfondo diverso → Sezione successiva: 80px
+- Mobile: ridurre del 40% tutte le spaziature
+
+**Stile delle Card:**
+- Angoli arrotondati: 12px (desktop), 8px (mobile)
+- Bordo: 1px solid #222222
+- Ombra: box-shadow 0 4px 24px rgba(0, 0, 0, 0.4)
+- Padding interno: 24px (desktop), 20px (tablet), 16px (mobile)
+- Background: #111111
+- Hover: background #1a1a1a, border-color #333333, transform translateY(-2px)
+- Transizione: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+
+**Layout Specifici:**
+- **Bento Grid**: Griglia asimmetrica con box di diverse dimensioni (es. 2x2, 2x1, 1x1)
+- **Dashboard Admin**: Sidebar fissa a sinistra (280px), contenuto principale a destra scrollabile
+- **Hero Section**: Centrato verticalmente e orizzontalmente, con CTA prominently displayed
+
+### 3.4 Texture e Sfondi
+
+**Pattern di Sfondo:**
+
+1. **Griglia Sottile (Grid Pattern)**
+   - Descrizione: Griglia di linee sottili in #151515 su sfondo #0a0a0a
+   - Spaziatura: 40px tra linee
+   - Opacità: 0.3
+   - Uso: Hero section, sezioni principali della homepage
+   - Implementazione: CSS radial-gradient o SVG pattern
+
+2. **Noise Texture (Rumore Leggero)**
+   - Descrizione: Texture granulare sottile
+   - Opacità: 0.05
+   - Uso: Overlay su sezioni con sfondo solido per aggiungere profondità
+   - Implementazione: CSS con base64 noise image o SVG filter
+
+3. **Gradient Mesh (Gradiente Morbido)**
+   - Descrizione: Gradiente radiale sfumato da #00d4aa (10% opacità) a trasparente
+   - Uso: Dietro elementi hero o card importanti
+   - Implementazione: CSS radial-gradient con blur
+
+**Dove Appaiono:**
+- **Hero Section**: Grid pattern + leggero gradient mesh dietro il titolo
+- **Sezione Bento Grid**: Grid pattern più sottile
+- **Dashboard Admin**: Sfondo solido #0a0a0a senza pattern per massima leggibilità
+- **Footer**: Grid pattern molto sottile
+
+**Intensità:**
+- Tutte le texture devono rimanere estremamente sottili
+- Non devono interferire con la leggibilità del testo
+- Opacità massima 0.3 per pattern, 0.05 per noise
+- Su mobile, ridurre ulteriormente l'intensità del 50%
+
+## 4. SEZIONI DELLA LANDING PAGE
+
+### 4.1 Hero Principale
+
+**Struttura e Contenuti:**
+- Full viewport height (min-h-screen) con background #0a0a0a
+- Grid pattern sottile in #151515
+- Gradient mesh sfumato verde menta dietro il titolo (opacità 10%)
+- Titolo H1 "PedroStamp3D" in Playfair Display, 72px, bianco, centrato
+- Sottotitolo H2 "La Tua Piattaforma per Stampe 3D Personalizzate" in Inter, 24px, grigio chiaro #a0a0a0
+- Paragrafo descrittivo (max 150 caratteri): "Stampe 3D 100% GRATUITE. Nessun costo, neanche materiale. Contatta l'admin per il tuo account."
+- CTA principale: button "Inizia Gratis" - background #00d4aa, testo nero, Inter SemiBold 16px, padding 16px 32px, border-radius 8px
+- CTA secondario: button "Scopri i Piani" - background transparent, bordo #333333, testo bianco, padding 16px 32px
+- Mockup/illustrazione: rappresentazione stilizzata di una stampante 3D o oggetto stampato (posizionata sotto il testo o a destra su desktop)
+
+**Gerarchia Visiva:**
+1. Titolo H1 (massima importanza)
+2. CTA principale (seconda importanza)
+3. Sottotitolo H2
+4. Paragrafo descrittivo
+5. CTA secondario
+6. Mockup/illustrazione
+
+**Animazioni e Micro-interazioni:**
+- **Entrata (On Load)**:
+  - Titolo: fade-in + slide-up da 30px, durata 0.8s, delay 0s
+  - Sottotitolo: fade-in + slide-up da 20px, durata 0.8s, delay 0.1s
+  - Paragrafo: fade-in, durata 0.8s, delay 0.2s
+  - CTA principale: fade-in + scale da 0.9, durata 0.6s, delay 0.3s
+  - CTA secondario: fade-in + scale da 0.9, durata 0.6s, delay 0.35s
+  - Mockup: fade-in + slide-up da 40px, durata 1s, delay 0.4s
+- **Hover CTA Principale**:
+  - Background: #00d4aa → #00c49a
+  - Transform: scale(1.05)
+  - Box-shadow: 0 8px 32px rgba(0, 212, 170, 0.3)
+  - Transizione: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+- **Hover CTA Secondario**:
+  - Border-color: #333333 → #00d4aa
+  - Text-color: bianco → #00d4aa
+  - Transform: scale(1.02)
+  - Transizione: all 0.3s ease
+- **Gradient Mesh**: animazione subtile di pulsazione (opacità 8% → 12% → 8%) durata 4s, loop infinito
+
+**Connessione con Sezione Successiva:**
+- Hero termina con un divisore sottile (linea 1px #222222)
+- Transizione fluida senza cambio di background
+- La sezione successiva inizia con lo stesso grid pattern ma meno intenso
+
+### 4.2 Barra con Loghi / Social Proof
+
+**Struttura e Contenuti:**
+- Sezione stretta (height 80px) con background #0f0f0f
+- Titolo piccolo "TRUSTED BY" in Inter Medium 12px, grigio #666666, letter-spacing 0.1em, uppercase, centrato sopra i loghi
+- Griglia di 5-6 loghi monocromatici in grigio #444444
+- Loghi rappresentano: "MakerBot", "Prusa Research", "Ultimaker", "Bambu Lab", "Creality" (brand fittizi o reali del mondo 3D printing)
+- Layout: flex row, justify-center, gap 48px (desktop), 32px (tablet), 24px (mobile)
+
+**Stile dei Loghi:**
+- Monocromatici in #444444
+- Opacità 0.6
+- On-hover: opacità 1, colore #00d4aa
+- Transizione: all 0.3s ease
+- Max-height: 32px per mantenere uniformità
+
+**Animazioni:**
+- **Entrata (On Scroll)**: fade-in da opacità 0, durata 0.6s, staggered delay di 0.1s per ogni logo
+- **Hover**: opacità 0.6 → 1, colore #444444 → #00d4aa, scale 1.05
+
+**Connessione con Sezioni Adiacenti:**
+- Linea divisoria sopra e sotto (1px #222222)
+- Background leggermente più chiaro (#0f0f0f) per separazione visiva
+- Transizione fluida senza interruzioni
+
+### 4.3 Sezione "Come Funziona" / Panoramica Prodotto
+
+**Struttura e Contenuti:**
+- Background #0a0a0a con grid pattern molto sottile
+- Titolo H2 "Come Funziona" in Playfair Display 48px, bianco, centrato
+- Sottotitolo "Tre semplici passi per ricevere la tua stampa 3D" in Inter 18px, grigio #a0a0a0, centrato, max-width 600px
+- Layout orizzontale 3 colonne su desktop, verticale su mobile
+- Ogni step contiene:
+  - Numero grande (01, 02, 03) in Inter SemiBold 64px, #00d4aa, opacità 0.2, posizionato come background
+  - Icona (SVG) in #00d4aa, 48x48px
+  - Titolo H3 in Inter SemiBold 24px, bianco
+  - Descrizione in Inter 16px, grigio #a0a0a0, max 200 caratteri
+- Step 1: "Ottieni il Tuo Account" - Icona crown/user, descrizione "Contatta l'admin per ricevere il tuo ID, password e piano assegnato (tutto gratuito)"
+- Step 2: "Invia la Richiesta" - Icona upload/document, descrizione "Carica il tuo file STL o descrivi l'oggetto che vuoi stampare"
+- Step 3: "Ricevi la Tua Stampa" - Icona box/package, descrizione "Monitora lo stato della tua richiesta e ritira quando è pronta"
+
+**Gerarchia Visiva:**
+1. Titolo H2
+2. Step cards (equale importanza)
+3. Sottotitolo
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Titolo: fade-in + slide-up da 20px, durata 0.6s
+  - Sottotitolo: fade-in, durata 0.6s, delay 0.1s
+  - Step cards: fade-in + slide-up da 30px, durata 0.6s, staggered delay 0.15s
+- **Hover Card**:
+  - Background: #111111 → #1a1a1a
+  - Border: #222222 → #333333
+  - Icona: scale 1.1, colore #00d4aa → #00c49a
+  - Transform: translateY(-4px)
+  - Transizione: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+
+**Connessione con Sezione Precedente:**
+- Linea divisoria sopra (1px #222222)
+- Grid pattern continua ma meno intenso
+- Spaziazione di 100px dalla sezione social proof
+
+### 4.4 Bento Grid delle Feature Principali
+
+**Struttura e Contenuti:**
+- Background #0a0a0a
+- Titolo H2 "Tutto Ciò di cui Hai Bisogno" in Playfair Display 48px, bianco
+- Sottotitolo "Funzionalità pensate per semplificare la tua esperienza di stampa 3D" in Inter 18px, grigio #a0a0a0
+- Bento grid a 6 box con dimensioni diverse:
+  - Box 1 (Grande 2x2): "Richieste Illimitate" - Icona infinity, descrizione "Invia quante richieste vuoi in base al tuo piano", numero "∞" grande in #00d4aa
+  - Box 2 (Piccolo 1x1): "5 Piani Disponibili" - Icona layers, descrizione "Dal piano Free al Premium, scegli ciò che fa per te"
+  - Box 3 (Piccolo 1x1): "Tracking in Tempo Reale" - Icona clock, descrizione "Monitora lo stato della tua stampa sempre"
+  - Box 4 (Medio 2x1): "Priorità Basata su Crediti" - Icona star, descrizione "Più crediti hai, più alta è la priorità della tua richiesta", mini grafico a barre
+  - Box 5 (Piccolo 1x1): "100% Gratuito" - Icona heart, descrizione "Nessun costo, neanche per il materiale. Tutto incluso."
+  - Box 6 (Piccolo 1x1): "Supporto Dedicato" - Icona chat, descrizione "Assistenza personalizzata per ogni tua domanda"
+- Layout griglia CSS con auto-fit per responsività
+- Gap tra box: 24px
+
+**Stile delle Card Bento:**
+- Background: #111111
+- Border: 1px solid #222222
+- Border-radius: 12px
+- Padding: 32px
+- Hover: background #1a1a1a, border #333333, transform scale(1.02)
+- Icone in #00d4aa, 32x32px
+- Titoli in Inter SemiBold 20px, bianco
+- Descrizioni in Inter 16px, grigio #a0a0a0
+
+**Gerarchia Visiva:**
+1. Box 1 (grande) - feature principale
+2. Box 4 (medio) - feature importante
+3. Box 2, 3, 5, 6 (piccoli) - feature secondarie
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Titolo: fade-in + slide-up, durata 0.6s
+  - Box: fade-in + scale da 0.95, durata 0.5s, staggered delay 0.1s
+- **Hover Box**:
+  - Background: #111111 → #1a1a1a
+  - Border: #222222 → #333333
+  - Icona: rotate 5deg, scale 1.1
+  - Transform: scale(1.02) translateY(-2px)
+  - Box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5)
+  - Transizione: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+
+**Connessione con Sezione Precedente:**
+- Spaziazione di 100px
+- Stesso background #0a0a0a per continuità
+- Grid pattern continua
+
+### 4.5 Sezione "Potenza Tecnica" / Database Locale
+
+**Struttura e Contenuti:**
+- Background #0f0f0f (leggermente più chiaro per contrasto)
+- Layout a due colonne (desktop) / una colonna (mobile)
+- Colonna sinistra (60%):
+  - Titolo H2 "Tecnologia Locale e Sicura" in Playfair Display 48px, bianco
+  - Sottotitolo "Database integrato nei file, zero configurazione" in Inter 18px, grigio #a0a0a0
+  - Paragrafo descrittivo: "PedroStamp3D utilizza SQLite, un database locale integrato direttamente nei file del progetto. Nessun server esterno, nessuna configurazione complessa, massima privacy e velocità."
+  - Lista di vantaggi con checkmark verde:
+    - "Zero dipendenze esterne"
+    - "Setup in 30 secondi"
+    - "Dati sempre sul tuo dispositivo"
+    - "Backup con un semplice copia-incolla"
+- Colonna destra (40%):
+  - Card che simula una console/database con snippet di codice
+  - Background #080808
+  - Border: 1px solid #222222
+  - Border-radius: 8px
+  - Padding: 24px
+  - Font: JetBrains Mono 14px
+  - Codice evidenziato:
+    ```javascript
+    // Database locale integrato
+    const db = new SQLite('pedrostamp3d.db');
+    
+    // Richiesta di stampa
+    await db.insert('requests', {
+      userId: user.id,
+      file: 'modello.stl',
+      priority: user.credits,
+      status: 'pending'
+    });
+    ```
+  - Accenti di sintassi colorati (verde per keywords, blu per stringhe)
+
+**Gerarchia Visiva:**
+1. Titolo H2
+2. Card codice (visivamente attraente)
+3. Lista vantaggi
+4. Sottotitolo e paragrafo
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Colonna sinistra: fade-in + slide-up da 30px, durata 0.6s
+  - Card codice: fade-in + slide-up da 40px, durata 0.8s, delay 0.2s
+- **Hover Card Codice**:
+  - Border: #222222 → #00d4aa
+  - Box-shadow: 0 8px 32px rgba(0, 212, 170, 0.2)
+  - Transform: translateY(-4px)
+  - Micro-movimento: leggera oscillazione (±2px) durata 3s, loop
+- **Hover Vantaggi**:
+  - Checkmark: scale 1.2, colore #00d4aa → #00c49a
+  - Transizione: all 0.2s ease
+
+**Connessione con Sezione Precedente:**
+- Linea divisoria sopra (1px #222222)
+- Background cambio a #0f0f0f per separazione visiva
+- Spaziatura di 80px
+
+### 4.6 Sezione "Statistiche / Benefici"
+
+**Struttura e Contenuti:**
+- Background #0a0a0a con grid pattern
+- Titolo H2 "Numeri che Parlano" in Playfair Display 48px, bianco, centrato
+- Layout a 4 colonne su desktop, 2 su tablet, 1 su mobile
+- Ogni colonna contiene:
+  - Numero grande in Inter SemiBold 56px, #00d4aa
+  - Label in Inter 16px, grigio #a0a0a0, uppercase, letter-spacing 0.05em
+  - Icona piccola in #333333, 24x24px, sopra il numero
+- Statistiche (esempi):
+  - "500+" - "Richieste Completate"
+  - "5" - "Piani Disponibili"
+  - "24h" - "Tempo Medio di Consegna"
+  - "100%" - "Soddisfazione Clienti"
+
+**Stile:**
+- Card con background #111111, border #222222, border-radius 12px, padding 32px
+- Numeri con contatore animato (da 0 a valore finale)
+- Icone SVG minimaliste
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Titolo: fade-in, durata 0.6s
+  - Card: fade-in + slide-up da 20px, durata 0.5s, staggered delay 0.1s
+- **Contatore Numerico**:
+  - Animazione da 0 a valore finale durata 2s, easing ease-out
+  - Trigger quando la card entra nel viewport
+- **Hover Card**:
+  - Background: #111111 → #1a1a1a
+  - Numero: colore #00d4aa → #00c49a, scale 1.05
+  - Transform: translateY(-4px)
+  - Transizione: all 0.3s ease
+
+**Connessione con Sezione Precedente:**
+- Background torna a #0a0a0a
+- Grid pattern riprende
+- Spaziatura di 100px
+
+### 4.7 Sezione "Pricing" (5 Piani)
+
+**Struttura e Contenuti:**
+- Background #0a0a0a
+- Titolo H2 "Scegli il Tuo Piano" in Playfair Display 48px, bianco, centrato
+- Sottotitolo "Ogni piano offre crediti diversi per la priorità delle tue richieste" in Inter 18px, grigio #a0a0a0, centrato
+- Layout a 5 colonne su desktop (o 3+2 su due righe), 2-3 su tablet, 1 su mobile
+- Ogni piano card contiene:
+  - Nome del piano in Inter SemiBold 24px, bianco
+  - Prezzo "GRATIS" in Inter SemiBold 32px, #00d4aa
+  - Crediti disponibili (numero grande in Inter 48px, bianco)
+  - Lista di feature con checkmark:
+    - "Richieste mensili: X"
+    - "Priorità: Bassa/Media/Alta"
+    - "Supporto: Email/Chat/Prioritario"
+    - "Colori PLA: Tutti disponibili"
+  - CTA "Scegli Questo Piano" - button background #111111, bordo #333333, testo bianco
+- Piano consigliato (es. "Pro"): bordo #00d4aa, badge "PIÙ POPOLARE" in alto
+
+**Dettaglio dei 5 Piani:**
+1. **Starter**: 10 crediti, 5 richieste/mese, priorità bassa, supporto email
+2. **Basic**: 25 crediti, 10 richieste/mese, priorità media-bassa, supporto email
+3. **Pro** (Consigliato): 50 crediti, 20 richieste/mese, priorità media, supporto chat
+4. **Advanced**: 100 crediti, 50 richieste/mese, priorità alta, supporto chat
+5. **Enterprise**: 250 crediti, richieste illimitate, priorità massima, supporto prioritario
+
+**Stile delle Card Pricing:**
+- Background: #111111
+- Border: 1px solid #222222
+- Border-radius: 12px
+- Padding: 32px
+- Piano consigliato: border 2px solid #00d4aa, box-shadow 0 0 32px rgba(0, 212, 170, 0.2)
+- Badge "PIÙ POPOLARE": background #00d4aa, testo nero, Inter SemiBold 12px, padding 4px 12px, border-radius 4px, posizionato in alto a destra
+
+**Gerarchia Visiva:**
+1. Piano consigliato (massima evidenza)
+2. Piani Advanced e Enterprise
+3. Piani Starter e Basic
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Titolo: fade-in, durata 0.6s
+  - Card: fade-in + slide-up da 30px, durata 0.5s, staggered delay 0.1s
+- **Hover Card**:
+  - Background: #111111 → #1a1a1a
+  - Border: #222222 → #333333 (o #00d4aa per piano consigliato)
+  - Transform: translateY(-8px) scale(1.02)
+  - Box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6)
+  - CTA button: background #1a1a1a → #00d4aa, testo bianco → nero
+  - Transizione: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+- **Hover CTA**:
+  - Background: #111111 → #00d4aa
+  - Text-color: bianco → nero
+  - Transform: scale(1.05)
+  - Transizione: all 0.2s ease
+
+**Connessione con Sezione Precedente:**
+- Spaziatura di 100px
+- Stesso background per continuità
+- Grid pattern continua
+
+### 4.8 Sezione FAQ
+
+**Struttura e Contenuti:**
+- Background #0f0f0f
+- Titolo H2 "Domande Frequenti" in Playfair Display 48px, bianco, centrato
+- Layout accordion con 6 domande/risposte
+- Ogni FAQ contiene:
+  - Domanda in Inter SemiBold 18px, bianco
+  - Icona +/− in #00d4aa
+  - Risposta in Inter 16px, grigio #a0a0a0 (nascosta di default)
+- Domande (esempi):
+  1. "Le stampe sono davvero gratuite?"
+  2. "Come funzionano i crediti?"
+  3. "Quanto tempo ci vuole per una stampa?"
+  4. "Posso cambiare piano in qualsiasi momento?"
+  5. "Quali formati di file sono accettati?"
+  6. "Quali colori PLA sono disponibili?"
+
+**Stile Accordion:**
+- Card con background #111111, border #222222, border-radius 8px
+- Padding: 20px
+- Margin-bottom: 12px
+- Header cliccabile con cursor pointer
+- Icona +/− con transizione rotate 180deg quando aperto
+- Risposta con max-height animato da 0 a auto
+
+**Animazioni:**
+- **Entrata (On Scroll)**:
+  - Titolo: fade-in, durata 0.6s
+  - FAQ items: fade-in + slide-up da 20px, durata 0.5s, staggered delay 0.1s
+- **Click FAQ**:
+  - Icona: rotate 0deg → 180deg, durata 0.3s
+  - Risposta: max-height 0 → 200px, opacity 0 → 1, durata 0.3s
+  - Card: border #222222 → #333333 quando aperto
+- **Hover FAQ Header**:
+  - Background: #111111 → #1a1a1a
+  - Domanda: colore bianco → #00d4aa
+  - Transizione: all 0.2s ease
+
+**Connessione con Sezione Precedente:**
+- Linea divisoria sopra (1px #222222)
+- Background #0f0f0f per contrasto
+- Spaziatura di 80px
+
+### 4.9 Footer
+
+**Struttura e Contenuti:**
+- Background #080808 (più scuro)
+- Border-top: 1px solid #222222
+- Layout a 4 sezioni:
+  1. **Logo e Tagline**:
+     - Logo "PedroStamp3D" in Playfair Display 24px, bianco
+     - Tagline "Stampe 3D per tutti" in Inter 14px, grigio #666666
+  2. **Link Utili**:
+     - Titolo "Link" in Inter SemiBold 14px, bianco
+     - Lista: Home, Come Funziona, Piani, FAQ
+  3. **Contatti**:
+     - Titolo "Contatti" in Inter SemiBold 14px, bianco
+     - Email: info@pedrostamp3d.com in Inter 14px, #00d4aa
+  4. **Social**:
+     - Titolo "Seguici" in Inter SemiBold 14px, bianco
+     - Icone social (Instagram, Twitter, Discord) in #444444, hover #00d4aa
+- Copyright in basso: "© 2026 PedroStamp3D. Tutti i diritti riservati." in Inter 12px, grigio #444446
+
+**Stile:**
+- Padding: 64px 0
+- Link in Inter 14px, grigio #666666, hover #00d4aa
+- Nessuna animazione invadente, solo hover states
+
+**Animazioni:**
+- **Hover Link**:
+  - Colore: #666666 → #00d4aa
+  - Transform: translateX(4px)
+  - Transizione: all 0.2s ease
+- **Hover Social Icon**:
+  - Colore: #444444 → #00d4aa
+  - Transform: scale(1.2) rotate(10deg)
+  - Transizione: all 0.3s ease
+
+**Connessione con Sezione Precedente:**
+- Linea divisoria sopra (1px #222222)
+- Background più scuro per chiusura visiva
+- Spaziatura di 80px
+
+## 5. TONO DEL TESTO E COPY
+
+### 5.1 Linee Guida di Copy
+
+**Tono Generale:**
+- Chiaro, diretto, senza fronzoli
+- Moderno ma accessibile
+- Professionale ma friendly
+- Niente buzzword inutili o termini tecnici senza spiegazione
+- Orientato all'azione (CTA chiari e diretti)
+
+**Lunghezza Massima:**
+- Headline H1: max 6 parole
+- Subheadline H2: max 12 parole
+- Paragrafi: max 150 caratteri per landing, max 300 per sezioni descrittive
+- Titoli card: max 4-5 parole
+- Descrizioni card: max 80 caratteri
+
+### 5.2 Esempi di Copy
+
+**Hero Section:**
+- Headline: "PedroStamp3D"
+- Subheadline: "La Tua Piattaforma per Stampe 3D Personalizzate"
+- CTA Principale: "Inizia Gratis"
+- CTA Secondario: "Scopri i Piani"
+
+**Come Funziona:**
+- Titolo: "Come Funziona"
+- Sottotitolo: "Tre semplici passi per ricevere la tua stampa 3D"
+- Step 1: "Scegli il Tuo Piano"
+- Step 2: "Invia la Richiesta"
+- Step 3: "Ricevi la Tua Stampa"
+
+**Bento Grid:**
+- Titolo: "Tutto Ciò di cui Hai Bisogno"
+- Sottotitolo: "Funzionalità pensate per semplificare la tua esperienza di stampa 3D"
+
+**Pricing:**
+- Titolo: "Scegli il Tuo Piano"
+- Sottotitolo: "Ogni piano offre crediti diversi per la priorità delle tue richieste"
+- Badge: "PIÙ POPOLARE"
+- CTA: "Scegli Questo Piano"
+
+**FAQ:**
+- Titolo: "Domande Frequenti"
+
+**Footer:**
+- Tagline: "Stampe 3D per tutti"
+
+## 6. ANIMAZIONI E MOTION DESIGN
+
+### 6.1 Animazioni On-Scroll
+
+**Elementi con Fade-In + Slide-Up:**
+- Tutti i titoli di sezione (H2)
+- Tutte le card (bento grid, pricing, statistiche)
+- Paragrafi e sottotitoli
+- FAQ items
+
+**Parametri Standard:**
+- Durata: 0.5-0.8s
+- Easing: cubic-bezier(0.4, 0, 0.2, 1)
+- Slide distance: 20-40px
+- Trigger: quando l'elemento entra nel viewport (Intersection Observer con threshold 0.2)
+
+**Elementi con Staggered Delay:**
+- Card in griglie: delay incrementale di 0.1s per card
+- FAQ items: delay incrementale di 0.1s
+- Step "Come Funziona": delay incrementale di 0.15s
+
+### 6.2 Animazioni On-Hover
+
+**Pulsanti CTA:**
+- Background color change
+- Scale 1.05
+- Box-shadow increase
+- Durata: 0.2-0.3s
+- Easing: ease
+
+**Card (Bento, Pricing, Statistiche):**
+- Background: #111111 → #1a1a1a
+- Border: #222222 → #333333
+- Transform: translateY(-4px a -8px) + scale(1.02)
+- Box-shadow: 0 4px 24px → 0 12px 40px rgba(0, 0, 0, 0.6)
+- Durata: 0.3s
+- Easing: cubic-bezier(0.4, 0, 0.2, 1)
+
+**Link e Testo:**
+- Color change (grigio → accento)
+- Transform: translateX(4px)
+- Durata: 0.2s
+- Easing: ease
+
+**Icone:**
+- Scale 1.1-1.2
+- Rotate leggero (5-10deg)
+- Color change
+- Durata: 0.3s
+- Easing: ease
+
+### 6.3 Animazioni Speciali
+
+**Gradient Mesh (Hero):**
+- Pulsazione di opacità: 8% → 12% → 8%
+- Durata: 4s
+- Loop: infinito
+- Easing: ease-in-out
+
+**Contatori Numerici (Statistiche):**
+- Da 0 a valore finale
+- Durata: 2s
+- Easing: ease-out
+- Trigger: quando la card entra nel viewport
+
+**Card Codice (Sezione Tecnica):**
+- Micro-movimento oscillante: ±2px verticale
+- Durata: 3s
+- Loop: infinito
+- Easing: ease-in-out
+
+**Accordion FAQ:**
+- Icona rotate: 0deg → 180deg
+- Risposta max-height: 0 → auto
+- Opacity: 0 → 1
+- Durata: 0.3s
+- Easing: ease
+
+### 6.4 Linee Guida Generali
+
+**Principi:**
+- Niente animazioni aggressive o fastidiose
+- Tutte le animazioni devono sembrare fluide, leggere e premium
+- Evitare animazioni che distraggono dal contenuto
+- Usare animazioni per guidare l'attenzione, non per intrattenere
+- Mantenere la coerenza: stessi tipi di animazione per elementi simili
+- Performance: usare transform e opacity per animazioni GPU-accelerated
+- Ridurre motion: rispettare prefers-reduced-motion per accessibilità
+
+**Durate Consigliate:**
+- Micro-interazioni (hover): 0.2-0.3s
+- Entrate (fade-in): 0.5-0.8s
+- Transizioni complesse: 0.3-0.5s
+- Loop infiniti: 3-4s
+
+## 7. DASHBOARD ADMIN - SPECIFICHE DESIGN
+
+### 7.1 Layout Generale
+
+**Struttura:**
+- Sidebar fissa a sinistra (width 280px)
+- Contenuto principale a destra (flex-grow, scrollabile)
+- Background: #0a0a0a per tutto il layout
+- Height: 100vh
+
+**Sidebar:**
+- Background: #0f0f0f
+- Border-right: 1px solid #222222
+- Padding: 24px
+- Logo "PedroStamp3D Admin" in Playfair Display 20px, bianco, top
+- Navigazione con link:
+  - Dashboard (icona home)
+  - Richieste (icona document)
+  - Utenti (icona users)
+  - Colori PLA (icona palette)
+  - Piani (icona layers)
+  - Impostazioni (icona settings)
+- Link attivo: background #1a1a1a, border-left 3px solid #00d4aa, testo #00d4aa
+- Link inattivo: testo #666666, hover #a0a0a0
+- User profile in basso: avatar piccolo, nome "Pedro", ruolo "Admin"
+
+**Contenuto Principale:**
+- Padding: 32px
+- Max-width: nessuno (full width)
+- Scrollabile con scrollbar customizzata (width 8px, track #1a1a1a, thumb #333333)
+
+### 7.2 Dashboard View (Ispirata Immagine 1)
+
+**Struttura:**
+- Header con titolo "Dashboard" in Inter SemiBold 32px, bianco
+- Sottotitolo "Panoramica delle attività di stampa" in Inter 16px, grigio #a0a0a0
+- Griglia di card metriche (4 colonne):
+  1. "Richieste in Attesa" - numero grande, icona clock, colore #f59e0b
+  2. "In Lavorazione" - numero grande, icona gear, colore #00a8ff
+  3. "Pronte per Consegna" - numero grande, icona check, colore #22c55e
+  4. "Utenti Attivi" - numero grande, icona users, colore #00d4aa
+- Grafico principale: "Richieste per Giorno" - line chart con area fill, colore #00d4aa
+- Tabella "Ultime Richieste" con colonne: ID, Utente, Piano, Priorità, Stato, Azioni
+
+**Stile Card Metriche:**
+- Background: #111111
+- Border: 1px solid #222222
+- Border-radius: 12px
+- Padding: 24px
+- Numero in Inter SemiBold 36px, bianco
+- Label in Inter 14px, grigio #666666, uppercase
+- Icona 24x24px in alto a destra
+
+**Stile Grafico:**
+- Background: #111111
+- Border: 1px solid #222222
+- Border-radius: 12px
+- Padding: 24px
+- Line chart con fill gradient (#00d4aa con opacità 0.2)
+- Asse X: giorni della settimana in Inter 12px, grigio #666666
+- Asse Y: numeri in Inter 12px, grigio #666666
+- Tooltip on hover con dettagli
+
+**Stile Tabella:**
+- Background: #111111
+- Border: 1px solid #222222
+- Border-radius: 12px
+- Header: background #1a1a1a, Inter SemiBold 14px, bianco
+- Row: border-bottom 1px solid #222222, Inter 14px, grigio #a0a0a0
+- Row hover: background #1a1a1a
+- Badge stato:
+  - "In attesa": background #f59e0b20, testo #f59e0b
+  - "In lavorazione": background #00a8ff20, testo #00a8ff
+  - "Pronta": background #22c55e20, testo #22c55e
+  - "Completata": background #00d4aa20, testo #00d4aa
+
+### 7.3 View Gestione Richieste
+
+**Struttura:**
+- Header con titolo "Gestione Richieste" e filtri (stato, piano, data)
+- Tabella estesa con tutte le richieste
+- Modal per dettagli richiesta
+- Panel laterale per aggiornamento stato
+
+**Funzionalità:**
+- Filtri multipli (dropdown per stato, piano, range date)
+- Sort per colonne
+- Paginazione
+- Azioni bulk (approva, rifiuta, aggiorna stato)
+- Click su row per aprire modal dettagli
+
+**Modal Dettagli:**
+- Overlay con background rgba(0, 0, 0, 0.8)
+- Card centrata con background #111111, border #222222, border-radius 12px
+- Sezioni: Info Utente, Dettagli Richiesta, File Allegato, Colore Selezionato, Storico Stato
+- Pulsanti: "Aggiorna Stato", "Assegna Priorità", "Chiudi"
+
+### 7.4 View Gestione Utenti
+
+**Struttura:**
+- Header con titolo "Gestione Utenti" e pulsante "Aggiungi Nuovo Utente"
+- Tabella con utenti (ID, Nome, User ID, Piano, Crediti, Stato, Creato da, Azioni)
+- Modal per creazione nuovo utente
+- Modal per modifica utente esistente
+- Form per assegnazione piano
+
+**Funzionalità:**
+- **Creazione Nuovo Utente** (solo admin):
+  - Form con campi: Nome, User ID (univoco), Password, Piano iniziale
+  - Validazione che User ID non esista già
+  - Password può essere generata automaticamente o inserita manualmente
+  - Dopo la creazione, l'admin comunica ID e password all'utente
+- Search per nome o user ID
+- Filtri per piano e stato
+- Azioni: modifica piano, aggiorna crediti, reset password, disabilita utente
+- Visualizzazione storico richieste utente
+
+### 7.5 View Gestione Colori PLA
+
+**Struttura:**
+- Header con titolo "Gestione Colori PLA" e pulsante "Aggiungi Nuovo Colore"
+- Griglia di card colori con:
+  - Anteprima colore (quadrato con hex code)
+  - Nome colore
+  - Codice HEX
+  - Stato (Disponibile/Esaurito)
+  - Azioni (Modifica, Rimuovi, Toggle disponibilità)
+- Modal per aggiungere nuovo colore
+- Modal per modificare colore esistente
+
+**Funzionalità:**
+- **Aggiungi Nuovo Colore** (solo admin):
+  - Form con campi: Nome colore, Codice HEX
+  - Validazione che il colore non esista già
+  - Anteprima in tempo reale del colore
+- **Modifica Colore**:
+  - Cambia nome o codice HEX
+  - Toggle disponibilità (disponibile/esaurito)
+- **Rimuovi Colore**:
+  - Conferma prima di eliminare
+  - Verifica se ci sono richieste attive con quel colore
+- Search per nome colore
+- Filtri per stato (disponibile/esaurito)
+- Visualizzazione colori in griglia con anteprima visiva
+
+### 7.6 Animazioni Dashboard
+
+**Entrata:**
+- Sidebar: slide-in da sinistra, durata 0.4s
+- Contenuto: fade-in, durata 0.6s
+- Card metriche: fade-in + scale da 0.95, staggered delay 0.1s
+- Grafico: fade-in + slide-up da 20px, durata 0.8s
+- Tabella: fade-in, durata 0.6s
+
+**Hover:**
+- Card metriche: background #111111 → #1a1a1a, scale 1.02
+- Row tabella: background → #1a1a1a
+- Button: scale 1.05, background change
+
+**Modal:**
+- Overlay: fade-in da opacità 0
+- Card: scale da 0.9 + fade-in
+- Durata: 0.3s
+
+## 8. REQUISITI TECNICI
+
+### 8.1 Stack Tecnologico
+
+**Frontend:**
+- HTML5
+- CSS3 con Tailwind CSS (per utility classes)
+- JavaScript vanilla o framework leggero (Alpine.js o Vue.js)
+- Icone: Lucide React o Heroicons
+- Font: Google Fonts (Playfair Display, Inter, JetBrains Mono)
+
+**Backend:**
+- Node.js con Express (opzionale, per API)
+- SQLite come database locale
+- File system per storage file STL
+
+**Librerie JavaScript:**
+- Chart.js o Recharts per grafici
+- Intersection Observer per animazioni on-scroll
+- LocalStorage per session management
+
+### 8.2 Database Schema (SQLite)
+
+**Tabella Users:**
+```sql
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  user_id TEXT UNIQUE NOT NULL, -- ID univoco per il login (es. "PEDRO001")
+  password_hash TEXT NOT NULL,
+  plan_id INTEGER REFERENCES plans(id),
+  credits INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  created_by TEXT NOT NULL, -- ID dell'admin che ha creato l'account
+  status TEXT DEFAULT 'active' -- active, disabled
+);
+```
+
+**Tabella Plans:**
+```sql
+CREATE TABLE plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, -- Starter, Basic, Pro, Advanced, Enterprise
+  credits INTEGER NOT NULL,
+  monthly_requests INTEGER NOT NULL,
+  priority_level INTEGER NOT NULL, -- 1-5
+  support_level TEXT NOT NULL, -- email, chat, priority
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Tabella Requests:**
+```sql
+CREATE TABLE requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  file_path TEXT,
+  description TEXT,
+  color_id INTEGER REFERENCES colors(id), -- Colore PLA selezionato
+  priority INTEGER DEFAULT 0, -- calcolato dai crediti utente
+  status TEXT DEFAULT 'pending', -- pending, in_progress, ready, completed, cancelled
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  estimated_completion TIMESTAMP,
+  notes TEXT
+);
+```
+
+**Tabella Colors (Libreria Colori PLA):**
+```sql
+CREATE TABLE colors (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, -- Nome colore (es. "Rosso", "Blu Navy")
+  hex_code TEXT NOT NULL, -- Codice HEX colore (es. "#FF0000")
+  available BOOLEAN DEFAULT true, -- true se disponibile, false se esaurito
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(name, hex_code)
+);
+```
+
+**Dati Iniziali (Colors - Esempio):**
+```sql
+INSERT INTO colors (name, hex_code, available) VALUES
+('Bianco', '#FFFFFF', true),
+('Nero', '#000000', true),
+('Rosso', '#FF0000', true),
+('Blu', '#0000FF', true),
+('Verde', '#00FF00', true),
+('Giallo', '#FFFF00', true),
+('Arancione', '#FFA500', true),
+('Viola', '#800080', true),
+('Rosa', '#FFC0CB', true),
+('Grigio', '#808080', true);
+```
+
+**Tabella RequestHistory:**
+```sql
+CREATE TABLE request_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER REFERENCES requests(id),
+  status TEXT NOT NULL,
+  changed_by TEXT NOT NULL, -- admin email
+  changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  notes TEXT
+);
+```
+
+**Dati Iniziali (Plans):**
+```sql
+INSERT INTO plans (name, credits, monthly_requests, priority_level, support_level) VALUES
+('Starter', 10, 5, 1, 'email'),
+('Basic', 25, 10, 2, 'email'),
+('Pro', 50, 20, 3, 'chat'),
+('Advanced', 100, 50, 4, 'chat'),
+('Enterprise', 250, -1, 5, 'priority'); -- -1 = illimitate
+```
+
+### 8.3 Struttura File
+
+```
+pedrostamp3d/
+├── index.html              # Landing page
+├── admin.html              # Dashboard admin
+├── login.html              # Login page (utenti e admin)
+├── dashboard.html          # User dashboard
+├── css/
+│   ├── main.css           # Stili principali
+│   ├── tailwind.css       # Tailwind CSS
+│   └── animations.css     # Animazioni custom
+├── js/
+│   ├── main.js            # Logica principale
+│   ├── admin.js           # Logica admin
+│   ├── database.js        # Gestione SQLite
+│   └── animations.js      # Animazioni
+├── data/
+│   └── pedrostamp3d.db    # Database SQLite
+├── uploads/               # File STL caricati
+├── fonts/                 # Font locali (opzionale)
+└── assets/
+    ├── icons/             # Icone SVG
+    └── images/            # Immagini
+```
+
+### 8.4 Funzionalità Chiave
+
+**Autenticazione:**
+- Login con ID utente e password (nessuna self-registration)
+- Session management (localStorage)
+- Admin hard-coded (ID: "ADMIN", password configurabile)
+- Creazione account utente ESCLUSIVAMENTE da parte dell'admin tramite dashboard
+
+**Gestione Richieste:**
+- Form per invio richiesta (file upload + descrizione + selezione colore PLA)
+- Calcolo automatico priorità basata su crediti utente
+- Aggiornamento stato da admin
+- Notifiche (in-app o email)
+- Selezione colore dalla libreria disponibile
+
+**Dashboard Admin:**
+- Visualizzazione metriche in tempo reale
+- Grafici per trend richieste
+- Gestione utenti e piani
+- Sistema di priorità basato su crediti
+- Gestione libreria colori PLA (aggiungi/rimuovi colori, toggle disponibilità)
+
+**Sistema di Priorità:**
+- Crediti utente determinano priorità base
+- Admin può sovrascrivere priorità manualmente
+- Coda di richieste ordinata per priorità
+
+## 9. VINCOLI E QUALITÀ
+
+### 9.1 Vincoli di Design
+
+**Niente Testo Enorme:**
+- H1 max 72px
+- H2 max 56px
+- Body max 18px
+- Niente titoli esagerati o shouty
+
+**Niente Design "Pacchiano":**
+- Palette limitata a scala di grigi + 2 accenti
+- Niente gradienti aggressivi
+- Niente ombre pesanti
+- Niente pattern invadenti
+
+**Coerenza:**
+- Stesso stile per tutte le card
+- Stesse animazioni per elementi simili
+- Stessa tipografia in tutto il sito
+- Spaziature consistenti
+
+### 9.2 Qualità del Codice
+
+**HTML:**
+- Semantico (header, main, section, footer)
+- Accessibile (ARIA labels, alt text)
+- Responsive (meta viewport)
+
+**CSS:**
+- Organizzato in file separati
+- Commenti in italiano
+- Variabili CSS per colori e spaziature
+- Mobile-first approach
+
+**JavaScript:**
+- Modulare (funzioni separate)
+- Commenti in italiano
+- Error handling
+- Performance ottimizzata
+
+### 9.3 Performance
+
+**Caricamento:**
+- Lazy loading per immagini
+- Minification CSS/JS in produzione
+- Font preloading
+- Code splitting se framework
+
+**Runtime:**
+- Animazioni GPU-accelerated (transform, opacity)
+- Debounce per search e resize
+- Virtual scrolling per liste lunghe
+
+### 9.4 Accessibilità
+
+**Contrasto:**
+- Ratio minimo 4.5:1 per testo normale
+- Ratio minimo 3:1 per testo grande
+- Verifica con contrast checker
+
+**Navigazione:**
+- Keyboard accessible
+- Focus indicators visibili
+- Skip to content link
+- ARIA labels per elementi interattivi
+
+**Motion:**
+- Respect prefers-reduced-motion
+- Opzione per disabilitare animazioni
+- Niente flashing content
+
+### 9.5 Responsività
+
+**Breakpoint:**
+- Mobile: < 768px
+- Tablet: 768px - 1279px
+- Desktop: ≥ 1280px
+
+**Adattamenti:**
+- Griglie a 1 colonna su mobile
+- Font ridotti del 15% su mobile
+- Spaziature ridotte del 40% su mobile
+- Sidebar collassabile su tablet/mobile
+- Touch-friendly buttons (min 44x44px)
+
+## 10. IMPLEMENTAZIONE - PASSI SUGGERITI
+
+### 10.1 Fase 1: Setup e Struttura
+1. Creare struttura file
+2. Configurare Tailwind CSS
+3. Impostare Google Fonts
+4. Creare database SQLite con schema
+5. Popolare tabella plans con dati iniziali
+
+### 10.2 Fase 2: Landing Page
+1. Implementare hero section con animazioni
+2. Creare sezione "Come Funziona"
+3. Implementare bento grid features
+4. Creare sezione pricing con 5 piani
+5. Aggiungere FAQ accordion
+6. Implementare footer
+7. Testare animazioni on-scroll
+
+### 10.3 Fase 3: Autenticazione
+1. Creare pagina login (con campi User ID e Password)
+2. Implementare gestione sessioni (localStorage)
+3. Creare admin account hardcoded (ID: "ADMIN", password da configurare)
+4. Implementare form creazione utente in dashboard admin
+5. Testare flusso auth (login utente e admin)
+
+### 10.4 Fase 4: Dashboard Utente
+1. Creare dashboard utente
+2. Implementare form richiesta stampa
+3. Mostrare richieste utente
+4. Aggiungere visualizzazione stato
+5. Testare flusso richiesta
+
+### 10.5 Fase 5: Dashboard Admin
+1. Creare layout admin (sidebar + contenuto)
+2. Implementare view dashboard con metriche
+3. Creare grafico richieste
+4. Implementare tabella richieste
+5. Aggiungere filtri e sort
+6. Creare modal dettagli
+7. Implementare aggiornamento stato
+
+### 10.6 Fase 6: Gestione Utenti
+1. Creare view gestione utenti
+2. Implementare assegnazione piani
+3. Aggiungere gestione crediti
+4. Testare modifica priorità
+
+### 10.7 Fase 7: Rifinitura
+1. Ottimizzare performance
+2. Testare accessibilità
+3. Verificare responsività
+4. Debug animazioni
+5. Testing end-to-end
+6. Documentazione codice
+
+## 11. CONCLUSIONE
+
+Questo PDR fornisce una specifica completa e dettagliata per lo sviluppo di PedroStamp3D. Il documento include:
+
+- Requisiti funzionali completi per utente e admin
+- Design system dettagliato con tipografia, colori, layout
+- Specifiche per ogni sezione della landing page
+- Linee guida per animazioni e motion design
+- Schema database SQLite
+- Stack tecnologico consigliato
+- Struttura file organizzata
+- Piano di implementazione fase per fase
+
+Seguendo questo documento, un AI code editor dovrebbe essere in grado di costruire l'intera applicazione in modo autonomo, mantenendo coerenza di design e funzionalità complete.
+
+Il design bilancia eleganza (ispirato da ELYSE), modernità tech (ispirato dal sito AI agent), e funzionalità dashboard (ispirato dalla dashboard finanziaria), creando un'esperienza utente premium e professionale per la gestione di stampe 3D.

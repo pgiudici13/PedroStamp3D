@@ -1,0 +1,389 @@
+/* ========================================
+   ADMIN.CSS - Admin Page Premium Design
+   ======================================== */
+
+/* ========================================
+   VIEW TRANSITIONS
+   ======================================== */
+
+.view-content {
+  will-change: transform, opacity;
+}
+
+.view-enter {
+  animation: viewEnter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.view-exit {
+  animation: viewExit 220ms ease both;
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes viewExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ========================================
+   SIDEBAR EFFECTS
+   ======================================== */
+
+/* Sidebar con gradient animato */
+.admin-sidebar {
+  background: linear-gradient(180deg, #0a0a0a 0%, #111111 50%, #0a0a0a 100%);
+  border-right: 1px solid #222222;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, 
+    rgba(0, 212, 170, 0.05) 0%, 
+    rgba(0, 168, 255, 0.05) 50%, 
+    rgba(139, 92, 246, 0.05) 100%);
+  pointer-events: none;
+}
+
+/* Sidebar nav item con beam effect */
+.admin-nav-item {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.admin-nav-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #00d4aa, #00a8ff);
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.admin-nav-item:hover::after,
+.admin-nav-item.active::after {
+  transform: scaleY(1);
+}
+
+.admin-nav-item:hover {
+  background: rgba(0, 212, 170, 0.1);
+  box-shadow: inset 0 0 20px rgba(0, 212, 170, 0.1);
+}
+
+/* ========================================
+   METRIC CARDS
+   ======================================== */
+
+/* Metric card con glassmorphism e border gradient */
+.admin-metric-card {
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 34, 34, 0.5);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.admin-metric-card::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #00d4aa, #00a8ff, #8b5cf6, #f59e0b);
+  background-size: 400% 400%;
+  border-radius: 18px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: borderGradient 3s ease infinite;
+}
+
+.admin-metric-card:hover::before {
+  opacity: 0.5;
+}
+
+.admin-metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 212, 170, 0.2);
+}
+
+/* Icon container con glow */
+.admin-metric-icon {
+  background: rgba(0, 212, 170, 0.1);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  border-radius: 12px;
+  padding: 12px;
+  transition: all 0.3s ease;
+}
+
+.admin-metric-card:hover .admin-metric-icon {
+  background: rgba(0, 212, 170, 0.2);
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.4);
+  transform: rotate(5deg);
+}
+
+/* ========================================
+   CHART CONTAINER
+   ======================================== */
+
+/* Chart container con glow effect */
+.admin-chart-container {
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 34, 34, 0.5);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.admin-chart-container:hover {
+  box-shadow: 0 0 30px rgba(0, 212, 170, 0.15);
+  border-color: rgba(0, 212, 170, 0.3);
+}
+
+/* ========================================
+   TABLE EFFECTS
+   ======================================== */
+
+/* Table con row hover glow */
+.admin-table {
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 34, 34, 0.5);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.admin-table-row {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(34, 34, 34, 0.5);
+}
+
+.admin-table-row:hover {
+  background: rgba(0, 212, 170, 0.05);
+  box-shadow: inset 0 0 20px rgba(0, 212, 170, 0.1);
+  transform: none;
+}
+
+.admin-table-row:last-child {
+  border-bottom: none;
+}
+
+/* Table header con gradient */
+.admin-table-header {
+  background: linear-gradient(90deg, rgba(0, 212, 170, 0.1), rgba(0, 168, 255, 0.1));
+  border-bottom: 2px solid rgba(0, 212, 170, 0.3);
+}
+
+/* ========================================
+   MODAL EFFECTS
+   ======================================== */
+
+/* Modal con backdrop blur e glow border */
+.admin-modal {
+  background: rgba(10, 10, 10, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 0 50px rgba(0, 212, 170, 0.2),
+              0 25px 50px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #00d4aa, #00a8ff, #8b5cf6);
+  animation: gradientShift 3s ease infinite;
+}
+
+/* ========================================
+   BUTTON EFFECTS
+   ======================================== */
+
+/* Admin button con neon glow e ripple */
+.admin-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.admin-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.admin-btn:active::after {
+  width: 300px;
+  height: 300px;
+}
+
+.admin-btn-primary {
+  background: linear-gradient(135deg, #00d4aa, #00a8ff);
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+}
+
+.admin-btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(0, 212, 170, 0.5),
+              0 0 30px rgba(0, 212, 170, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   GLOW ORBS
+   ======================================== */
+
+/* Glow orbs decorativi negli angoli */
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.3;
+  pointer-events: none;
+  animation: orbFloat 10s ease-in-out infinite;
+}
+
+.glow-orb-1 {
+  width: 300px;
+  height: 300px;
+  background: #00d4aa;
+  top: -100px;
+  right: -100px;
+}
+
+.glow-orb-2 {
+  width: 200px;
+  height: 200px;
+  background: #00a8ff;
+  bottom: -50px;
+  left: -50px;
+  animation-delay: 2s;
+}
+
+.glow-orb-3 {
+  width: 150px;
+  height: 150px;
+  background: #8b5cf6;
+  top: 50%;
+  left: 50%;
+  animation-delay: 4s;
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(20px, -20px) scale(1.1);
+  }
+}
+
+/* ========================================
+   INPUT EFFECTS
+   ======================================== */
+
+/* Admin input con border glow */
+.admin-input {
+  background: rgba(17, 17, 17, 0.8);
+  border: 1px solid rgba(34, 34, 34, 0.5);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: #00d4aa;
+  box-shadow: 0 0 15px rgba(0, 212, 170, 0.3),
+              0 0 30px rgba(0, 212, 170, 0.1);
+  background: rgba(17, 17, 17, 0.95);
+}
+
+/* ========================================
+   STATUS BADGES
+   ======================================== */
+
+/* Status badge con glow */
+.admin-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.admin-badge-success {
+  background: rgba(0, 212, 170, 0.2);
+  color: #00d4aa;
+  border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+.admin-badge-success:hover {
+  box-shadow: 0 0 15px rgba(0, 212, 170, 0.4);
+  background: rgba(0, 212, 170, 0.3);
+}
+
+.admin-badge-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.admin-badge-warning:hover {
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.3);
+}
+
+.admin-badge-error {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.admin-badge-error:hover {
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.3);
+}

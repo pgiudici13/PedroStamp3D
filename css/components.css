@@ -1,0 +1,537 @@
+/* ========================================
+   COMPONENTS.CSS - Componenti UI Riusabili
+   ======================================== */
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+/* Bottone primario */
+.btn-primary {
+  background-color: #00d4aa;
+  color: #000000;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  background-color: #00c49a;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Bottone secondario */
+.btn-secondary {
+  background-color: transparent;
+  color: #ffffff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  border: 1px solid #333333;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-secondary:hover {
+  border-color: #00d4aa;
+  color: #00d4aa;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 16px rgba(0, 212, 170, 0.2);
+}
+
+.btn-secondary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Bottone ghost */
+.btn-ghost {
+  background-color: transparent;
+  color: #a0a0a0;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background-color: #1a1a1a;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   CARD
+   ======================================== */
+
+/* Card standard - Glassmorphism Premium */
+.card {
+  background: rgba(17, 17, 17, 0.6);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  padding: 24px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  background: rgba(25, 25, 25, 0.7);
+  border-color: rgba(0, 212, 170, 0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 212, 170, 0.08);
+}
+
+/* Shimmer sweep effect on card hover */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.06), transparent);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  left: 100%;
+}
+
+/* Card accent glow top edge */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+/* Card con header */
+.card-header {
+  /* Border bottom */
+  border-bottom: 1px solid var(--border-subtle);
+  /* Padding ridotto */
+  padding-bottom: 16px;
+  /* Margin bottom */
+  margin-bottom: 16px;
+}
+
+/* ========================================
+   BADGE STATI
+   ======================================== */
+
+/* Badge base - Glassmorphism */
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.badge:hover {
+  box-shadow: 0 0 12px rgba(0, 212, 170, 0.2);
+  border-color: rgba(0, 212, 170, 0.3);
+}
+
+/* Badge pending */
+.badge-pending {
+  /* Sfondo warning con opacità */
+  background-color: rgba(245, 158, 11, 0.2);
+  /* Testo warning */
+  color: var(--accent-warning);
+}
+
+/* Badge in_progress */
+.badge-in-progress {
+  /* Sfondo ciano con opacità */
+  background-color: rgba(0, 168, 255, 0.2);
+  /* Testo ciano */
+  color: var(--accent-secondary);
+}
+
+/* Badge ready */
+.badge-ready {
+  /* Sfondo success con opacità */
+  background-color: rgba(34, 197, 94, 0.2);
+  /* Testo success */
+  color: var(--accent-success);
+}
+
+/* Badge completed */
+.badge-completed {
+  /* Sfondo accento con opacità */
+  background-color: rgba(0, 212, 170, 0.2);
+  /* Testo accento */
+  color: var(--accent-primary);
+}
+
+/* Badge cancelled */
+.badge-cancelled {
+  /* Sfondo error con opacità */
+  background-color: rgba(239, 68, 68, 0.2);
+  /* Testo error */
+  color: var(--accent-error);
+}
+
+/* ========================================
+   INPUT / SELECT / TEXTAREA
+   ======================================== */
+
+/* Input base - Glassmorphism con glow */
+.input-base {
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-base::placeholder {
+  color: var(--text-muted);
+}
+
+.input-base:focus {
+  outline: none;
+  border-color: rgba(0, 212, 170, 0.5);
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.15), inset 0 0 0 1px rgba(0, 212, 170, 0.1);
+  background: rgba(10, 10, 10, 0.8);
+}
+
+/* Select base - Glassmorphism */
+.select-base {
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.select-base:focus {
+  outline: none;
+  border-color: rgba(0, 212, 170, 0.5);
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.15);
+  background: rgba(10, 10, 10, 0.8);
+}
+
+/* Textarea base - Glassmorphism */
+.textarea-base {
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  resize: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.textarea-base::placeholder {
+  color: var(--text-muted);
+}
+
+.textarea-base:focus {
+  outline: none;
+  border-color: rgba(0, 212, 170, 0.5);
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.15), inset 0 0 0 1px rgba(0, 212, 170, 0.1);
+  background: rgba(10, 10, 10, 0.8);
+}
+
+/* ========================================
+   TABELLA
+   ======================================== */
+
+/* Tabella base - Glassmorphism */
+.table-base {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Header tabella */
+.table-base thead {
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+/* Cella header */
+.table-base th {
+  text-align: left;
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Row tabella */
+.table-base tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.table-base tbody tr:hover {
+  background: rgba(0, 212, 170, 0.03);
+  box-shadow: inset 0 0 20px rgba(0, 212, 170, 0.05);
+}
+
+/* Cella body */
+.table-base td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Empty state tabella */
+.table-empty {
+  text-align: center;
+  padding: 48px 32px;
+  color: var(--text-tertiary);
+}
+
+/* ========================================
+   MODAL - Glassmorphism Premium
+   ======================================== */
+
+/* Overlay modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  transition: opacity 0.3s ease;
+}
+
+/* Card modal */
+.modal-card {
+  position: relative;
+  background: rgba(17, 17, 17, 0.9);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+}
+
+/* Modal glow top border */
+.modal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.4), transparent);
+  border-radius: 20px 20px 0 0;
+}
+
+/* ========================================
+   TOAST
+   ======================================== */
+
+/* Container toast */
+.toast-container {
+  /* Fixed position */
+  position: fixed;
+  /* Bottom right */
+  bottom: 16px;
+  /* Right */
+  right: 16px;
+  /* Z-index alto */
+  z-index: 50;
+  /* Spazio verticale tra toast */
+  display: flex;
+  /* Flex column */
+  flex-direction: column;
+  /* Gap */
+  gap: 8px;
+}
+
+/* Toast base */
+.toast {
+  /* Padding */
+  padding: 12px 16px;
+  /* Border radius */
+  border-radius: 8px;
+  /* Font size */
+  font-size: 14px;
+  /* Font semibold */
+  font-weight: 600;
+  /* Transizione slide-in */
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Toast success */
+.toast-success {
+  /* Sfondo success */
+  background-color: var(--accent-success);
+  /* Testo nero */
+  color: #000000;
+}
+
+/* Toast error */
+.toast-error {
+  /* Sfondo error */
+  background-color: var(--accent-error);
+  /* Testo bianco */
+  color: #ffffff;
+}
+
+/* Toast info */
+.toast-info {
+  /* Sfondo ciano */
+  background-color: var(--accent-secondary);
+  /* Testo bianco */
+  color: #ffffff;
+}
+
+/* ========================================
+   TABS
+   ======================================== */
+
+/* Tabs container */
+.tabs-container {
+  /* Flex row */
+  display: flex;
+  /* Border bottom */
+  border-bottom: 1px solid var(--border-subtle);
+  /* Gap */
+  gap: 24px;
+}
+
+/* Tab base */
+.tab {
+  /* Padding */
+  padding: 12px 16px;
+  /* Font semibold */
+  font-weight: 600;
+  /* Font size */
+  font-size: 14px;
+  /* Transizione color */
+  transition: color 0.2s ease, border-color 0.2s ease;
+  /* Border bottom */
+  border-bottom: 2px solid transparent;
+  /* Cursor pointer */
+  cursor: pointer;
+}
+
+/* Tab attivo */
+.tab.active {
+  /* Testo accento */
+  color: var(--accent-primary);
+  /* Border accento */
+  border-bottom-color: var(--accent-primary);
+}
+
+/* Tab inattivo */
+.tab:not(.active) {
+  /* Testo terziario */
+  color: var(--text-tertiary);
+}
+
+.tab:not(.active):hover {
+  /* Testo secondary */
+  color: var(--text-secondary);
+}
+
+/* ========================================
+   SKELETON LOADING
+   ======================================== */
+
+/* Skeleton base */
+.skeleton {
+  /* Sfondo terziario */
+  background-color: var(--bg-tertiary);
+  /* Animazione shimmer */
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Keyframes shimmer */
+@keyframes skeleton-shimmer {
+  0% {
+    /* Opacità 0.5 */
+    opacity: 0.5;
+  }
+  50% {
+    /* Opacità 0.8 */
+    opacity: 0.8;
+  }
+  100% {
+    /* Opacità 0.5 */
+    opacity: 0.5;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+/* Mobile adjustments */
+@media (max-width: 767px) {
+  /* Border radius mobile */
+  .card {
+    border-radius: var(--radius-mobile);
+    /* Padding ridotto */
+    padding: 16px;
+  }
+  
+  .modal-card {
+    /* Border radius mobile */
+    border-radius: var(--radius-mobile);
+    /* Padding ridotto */
+    padding: 16px;
+  }
+  
+  /* Button padding ridotto */
+  .btn-primary,
+  .btn-secondary {
+    padding: 12px 24px;
+  }
+}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Imposto la codifica dei caratteri -->
+  <meta charset="UTF-8">
+  <!-- Imposto la viewport per il responsive -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Titolo della pagina -->
+  <title>Dashboard - PedroStamp3D</title>
+  
+  <!-- Carico Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
+  
+  <!-- Carico Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Carico sql.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  
+  <!-- Carico Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Collego il file CSS principale -->
+  <link rel="stylesheet" href="css/main.css">
+  <!-- Collego il file CSS dei componenti -->
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="bg-[#0a0a0a] text-white min-h-screen bg-gradient-mesh">
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="index.html" class="text-2xl font-serif text-gradient" style="font-family: 'Playfair Display', serif;">PedroStamp3D</a>
+      <!-- Navigazione -->
+      <nav class="flex items-center gap-4">
+        <span id="user-name" class="text-[#a0a0a0]"></span>
+        <button id="logout-btn" class="px-4 py-2 glass glass-hover text-white rounded-xl border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenuto principale -->
+  <main class="pt-20 pb-12 px-8">
+    <div class="max-w-[1200px] mx-auto">
+      <!-- Titolo della dashboard -->
+      <div class="mb-8">
+        <h1 class="text-4xl font-serif text-gradient mb-2" style="font-family: 'Playfair Display', serif;">Dashboard</h1>
+        <p class="text-[#a0a0a0]">Gestisci le tue richieste di stampa 3D</p>
+      </div>
+
+      <!-- Info utente - Glassmorphism Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="card">
+          <div class="text-[#a0a0a0] text-sm mb-2">Piano</div>
+          <div id="user-plan" class="text-2xl font-semibold text-white">-</div>
+        </div>
+        <div class="card">
+          <div class="text-[#a0a0a0] text-sm mb-2">Crediti</div>
+          <div id="user-credits" class="text-2xl font-semibold text-gradient">-</div>
+        </div>
+        <div class="card">
+          <div class="text-[#a0a0a0] text-sm mb-2">Richieste Mensili</div>
+          <div id="user-monthly-requests" class="text-2xl font-semibold text-white">-</div>
+        </div>
+      </div>
+
+      <!-- Form nuova richiesta - Glassmorphism -->
+      <div class="card p-8 mb-12">
+        <h2 class="text-xl font-semibold text-white mb-6">Nuova Richiesta di Stampa</h2>
+        <form id="request-form" class="space-y-6">
+          <!-- Nome file STL -->
+          <div>
+            <label for="file-name" class="block text-sm font-medium text-[#a0a0a0] mb-2">Nome File STL</label>
+            <input 
+              type="text" 
+              id="file-name" 
+              name="file-name" 
+              required
+              class="input-base w-full"
+              placeholder="es. modello_portachiavi.stl"
+            >
+            <p class="text-[#666666] text-xs mt-2">Invia il file STL su Discord/WhatsApp e scrivi qui lo stesso nome file</p>
+          </div>
+          
+          <!-- Link file (opzionale) -->
+          <div>
+            <label for="file-link" class="block text-sm font-medium text-[#a0a0a0] mb-2">Link File (Opzionale)</label>
+            <input 
+              type="url" 
+              id="file-link" 
+              name="file-link"
+              class="input-base w-full"
+              placeholder="https://drive.google.com/..."
+            >
+          </div>
+          
+          <!-- Descrizione -->
+          <div>
+            <label for="description" class="block text-sm font-medium text-[#a0a0a0] mb-2">Descrizione</label>
+            <textarea 
+              id="description" 
+              name="description" 
+              rows="3"
+              required
+              class="textarea-base w-full"
+              placeholder="Descrivi l'oggetto che vuoi stampare..."
+            ></textarea>
+          </div>
+          
+          <!-- Selezione colore -->
+          <div>
+            <label for="color" class="block text-sm font-medium text-[#a0a0a0] mb-2">Colore PLA</label>
+            <select 
+              id="color" 
+              name="color" 
+              required
+              class="select-base w-full"
+            >
+              <option value="">Seleziona un colore</option>
+              <!-- Opzioni popolate dinamicamente -->
+            </select>
+          </div>
+          
+          <!-- Pulsante invio -->
+          <button 
+            type="submit" 
+            class="w-full py-3 bg-[#00d4aa] text-black font-semibold rounded-xl hover:bg-[#00c49a] hover:scale-105 transition-all shadow-lg shadow-[#00d4aa]/20 btn-ripple pulse"
+          >
+            Invia Richiesta
+          </button>
+        </form>
+      </div>
+
+      <!-- Lista richieste - Glassmorphism -->
+      <div class="card p-8">
+        <h2 class="text-xl font-semibold text-white mb-6">Le Tue Richieste</h2>
+        <div id="requests-list" class="space-y-4">
+          <!-- Richieste popolate dinamicamente -->
+          <div class="text-center text-[#666666] py-8">Caricamento richieste...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Script della dashboard -->
+  <script src="js/auth.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/storage.js"></script>
+  <!-- Script effetti premium -->
+  <script src="js/effects.js"></script>
+  <script src="js/pages/page-dashboard.js"></script>
+</body>
+</html>
