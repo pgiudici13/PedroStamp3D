@@ -1,231 +1,197 @@
 // ========================================
-// PAGE-DASHBOARD.JS - Controller Dashboard Utente
+// PAGE-DASHBOARD.JS - User Dashboard v2.0
 // ========================================
 
-// Aspetto che il DOM sia caricato
+const statusLabels = {
+  pending: 'In Attesa',
+  confirmed: 'Confermata',
+  in_progress: 'In Lavorazione',
+  quality_check: 'Controllo Qualità',
+  ready: 'Pronta',
+  completed: 'Completata',
+  cancelled: 'Cancellata'
+};
+
+const statusBadgeClass = {
+  pending: 'badge-pending',
+  confirmed: 'badge-confirmed',
+  in_progress: 'badge-in-progress',
+  quality_check: 'badge-quality_check',
+  ready: 'badge-ready',
+  completed: 'badge-completed',
+  cancelled: 'badge-cancelled'
+};
+
 document.addEventListener('DOMContentLoaded', async () => {
-  // Inizializzo le icone Lucide
+  await initDb();
   lucide.createIcons();
-  
-  // Verifico l'autenticazione (senza reindirizzamento)
-  if (!requireAuth('user')) {
-    // Se non autenticato, mostro messaggio di errore
-    document.body.innerHTML = `
-      <div class="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div class="text-center">
-          <h1 class="text-3xl font-serif text-white mb-4" style="font-family: 'Playfair Display', serif;">Accesso Non Autorizzato</h1>
-          <p class="text-[#a0a0a0] mb-6">Devi effettuare il login per accedere a questa pagina.</p>
-          <a href="login.html" class="px-6 py-3 bg-[#00d4aa] text-black font-semibold rounded-lg hover:bg-[#00c49a] transition-all">Vai al Login</a>
-        </div>
-      </div>
-    `;
+
+  const session = getSession();
+  if (!session || !isSessionValid()) {
+    window.location.href = 'login.html';
     return;
   }
-  
-  // Inizializzo il database
-  try {
-    await initDb();
-  } catch (error) {
-    console.error('Errore inizializzazione database:', error);
-    showToast('Errore caricamento database', 'error');
+
+  const user = getUserByUserId(session.userId);
+  if (!user) {
+    clearSession();
+    window.location.href = 'login.html';
     return;
   }
-  
-  // Carico i dati utente
-  loadUserData();
-  
-  // Carico i colori disponibili
+
+  loadUserInfo(user);
   loadColors();
-  
-  // Carico le richieste dell'utente
-  loadUserRequests();
-  
-  // Inizializzo il form di richiesta
-  initRequestForm();
-  
-  // Inizializzo il logout
+  loadUserOrders(session.userId);
+  initOrderForm(session.userId);
   initLogout();
 });
 
 // ========================================
-// CARICAMENTO DATI UTENTE
+// USER INFO
 // ========================================
 
-function loadUserData() {
-  // Ottengo l'utente corrente
-  const user = getCurrentUser();
-  
-  if (!user) {
-    console.error('Utente non trovato');
-    return;
-  }
-  
-  // Mostro il nome utente
-  const userNameEl = document.getElementById('user-name');
-  if (userNameEl) {
-    userNameEl.textContent = user.name;
-  }
-  
-  // Ottengo i dettagli del piano
-  const plans = getAllPlans();
-  const userPlan = plans.find((p) => p.id === user.plan_id);
-  
-  // Mostro il piano
-  const userPlanEl = document.getElementById('user-plan');
-  if (userPlanEl) {
-    userPlanEl.textContent = userPlan ? userPlan.name : '-';
-  }
-  
-  // Mostro i crediti
-  const userCreditsEl = document.getElementById('user-credits');
-  if (userCreditsEl) {
-    userCreditsEl.textContent = user.credits;
-  }
-  
-  // Mostro le richieste mensili
-  const userMonthlyRequestsEl = document.getElementById('user-monthly-requests');
-  if (userMonthlyRequestsEl) {
-    userMonthlyRequestsEl.textContent = userPlan ? userPlan.monthly_requests : '-';
-  }
+function loadUserInfo(user) {
+  const plan = getPlanById(user.plan_id);
+  const initial = (user.name || user.user_id).charAt(0).toUpperCase();
+  const avatarColor = user.avatar_color || '#00d4aa';
+
+  document.getElementById('user-greeting').textContent = user.name || user.user_id;
+  document.getElementById('user-name-header').textContent = user.name || user.user_id;
+
+  const avatarEl = document.getElementById('user-avatar');
+  avatarEl.textContent = initial;
+  avatarEl.style.background = avatarColor;
+
+  document.getElementById('stat-plan').textContent = plan ? plan.name : '-';
+  document.getElementById('stat-credits').textContent = user.credits || 0;
+  document.getElementById('stat-monthly').textContent = plan ? (plan.monthly_requests === -1 ? 'Illimitato' : plan.monthly_requests) : '0';
+
+  const orders = getOrdersByUserId(user.user_id);
+  document.getElementById('stat-total').textContent = orders.length;
 }
 
 // ========================================
-// CARICAMENTO COLORI
+// COLORS
 // ========================================
 
 function loadColors() {
-  // Ottengo i colori disponibili
   const colors = getAvailableColors();
-  
-  // Seleziono il select dei colori
-  const colorSelect = document.getElementById('color');
-  if (!colorSelect) return;
-  
-  // Svuoto le opzioni esistenti (tranne la prima)
-  while (colorSelect.options.length > 1) {
-    colorSelect.remove(1);
-  }
-  
-  // Aggiungo le opzioni dei colori
-  colors.forEach((color) => {
+  const select = document.getElementById('color-select');
+  if (!select) return;
+
+  colors.forEach(color => {
     const option = document.createElement('option');
     option.value = color.id;
     option.textContent = color.name;
-    colorSelect.appendChild(option);
+    option.style.color = color.hex_code;
+    select.appendChild(option);
   });
 }
 
 // ========================================
-// CARICAMENTO RICHIESTE UTENTE
+// ORDERS
 // ========================================
 
-function loadUserRequests() {
-  // Ottengo la sessione
-  const session = getSession();
-  if (!session) return;
-  
-  // Ottengo le richieste dell'utente
-  const requests = getRequestsByUserId(session.userId);
-  
-  // Seleziono il container delle richieste
-  const requestsListEl = document.getElementById('requests-list');
-  if (!requestsListEl) return;
-  
-  // Se non ci sono richieste
-  if (requests.length === 0) {
-    requestsListEl.innerHTML = `
-      <div class="text-center text-[#666666] py-8">
-        <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-4 text-[#333333]"></i>
-        <p>Nessuna richiesta ancora</p>
+function loadUserOrders(userId) {
+  const orders = getOrdersByUserId(userId);
+  const listEl = document.getElementById('orders-list');
+  const countEl = document.getElementById('orders-count');
+
+  countEl.textContent = `${orders.length} ordini`;
+
+  if (orders.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <i data-lucide="inbox" class="w-10 h-10 text-[#3a3a4f] mx-auto mb-3"></i>
+        <p class="text-sm text-[#55556a]">Nessun ordine ancora. Invia la tua prima richiesta!</p>
       </div>
     `;
     lucide.createIcons();
     return;
   }
-  
-  // Genero l'HTML delle richieste
-  requestsListEl.innerHTML = requests.map((request) => {
-    // Determino il badge stato
-    const statusBadge = getStatusBadge(request.status);
-    
-    // Determino il nome colore
-    const colorName = request.color_name || 'N/A';
-    
+
+  listEl.innerHTML = orders.map(order => {
+    const badgeClass = statusBadgeClass[order.status] || 'badge-pending';
+    const statusLabel = statusLabels[order.status] || order.status;
+    const colorDot = order.color_hex
+      ? `<div class="w-3 h-3 rounded-full" style="background:${order.color_hex}; border: 1px solid rgba(255,255,255,0.1);"></div>`
+      : '';
+    const date = order.created_at
+      ? new Date(order.created_at).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+      : '';
+
     return `
-      <div class="bg-[#111111] border border-[#222222] rounded-lg p-6 hover:bg-[#1a1a1a] transition-colors">
-        <div class="flex items-start justify-between mb-4">
-          <div>
-            <h3 class="font-semibold text-white mb-1">${request.file_path || 'Senza nome'}</h3>
-            <p class="text-[#a0a0a0] text-sm">${request.description || ''}</p>
+      <div class="card p-4 hover:border-[rgba(0,212,170,0.2)] transition-all">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="font-mono text-xs text-[#00d4aa]">${order.order_code}</span>
+              <span class="badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="text-sm text-white mb-1">${order.file_name || order.file_link || 'Senza nome'}</div>
+            ${order.description ? `<div class="text-xs text-[#55556a] line-clamp-1">${order.description}</div>` : ''}
           </div>
-          ${statusBadge}
+          <div class="flex items-center gap-3 text-xs text-[#55556a] flex-shrink-0">
+            <div class="flex items-center gap-1.5">
+              ${colorDot}
+              <span>${order.color_name || '-'}</span>
+            </div>
+            <span>${date}</span>
+          </div>
         </div>
-        <div class="flex items-center gap-4 text-sm text-[#666666]">
-          <span>Colore: ${colorName}</span>
-          <span>Priorità: ${request.priority}</span>
-          <span>${new Date(request.created_at).toLocaleDateString('it-IT')}</span>
-        </div>
+        ${order.order_code ? `
+          <div class="mt-3 pt-3 border-t border-white/[0.04] flex items-center justify-between">
+            <a href="tracking.html?code=${order.order_code}" class="text-xs text-[#00d4aa] hover:text-[#00eabb] transition-colors flex items-center gap-1">
+              <i data-lucide="eye" class="w-3 h-3"></i>
+              Visualizza Tracking
+            </a>
+            <span class="text-xs text-[#3a3a4f]">Priorità: ${order.priority}</span>
+          </div>
+        ` : ''}
       </div>
     `;
   }).join('');
-  
-  // Ricreo le icone
+
   lucide.createIcons();
 }
 
-// Funzione helper per ottenere il badge stato
-function getStatusBadge(status) {
-  const statusMap = {
-    pending: { class: 'badge-pending', label: 'In attesa' },
-    in_progress: { class: 'badge-in-progress', label: 'In lavorazione' },
-    ready: { class: 'badge-ready', label: 'Pronta' },
-    completed: { class: 'badge-completed', label: 'Completata' },
-    cancelled: { class: 'badge-cancelled', label: 'Cancellata' }
-  };
-  
-  const statusInfo = statusMap[status] || { class: 'badge-pending', label: status };
-  
-  return `<span class="badge ${statusInfo.class}">${statusInfo.label}</span>`;
-}
-
 // ========================================
-// FORM RICHIESTA
+// ORDER FORM
 // ========================================
 
-function initRequestForm() {
-  // Seleziono il form
-  const form = document.getElementById('request-form');
+function initOrderForm(userId) {
+  const form = document.getElementById('order-form');
   if (!form) return;
-  
-  // Aggiungo event listener submit
-  form.addEventListener('submit', async (e) => {
-    // Prevengo il comportamento default
+
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    
-    // Ottengo i valori dal form
-    const fileName = document.getElementById('file-name').value;
-    const fileLink = document.getElementById('file-link').value;
-    const description = document.getElementById('description').value;
-    const colorId = document.getElementById('color').value;
-    
-    // Ottengo l'utente corrente
-    const user = getCurrentUser();
-    if (!user) {
-      showToast('Utente non autenticato', 'error');
+
+    const fileName = document.getElementById('file-name').value.trim();
+    const fileLink = document.getElementById('file-link').value.trim();
+    const colorId = document.getElementById('color-select').value;
+    const quantity = document.getElementById('quantity').value;
+    const description = document.getElementById('description').value.trim();
+
+    if (!fileName && !fileLink) {
+      showToast('Inserisci il nome del file o un link', 'error');
       return;
     }
-    
-    // Creo la richiesta
-    const success = createRequest(user.user_id, fileName || fileLink, description, colorId);
-    
-    if (success) {
-      showToast('Richiesta inviata con successo', 'success');
-      // Resetto il form
+
+    if (!colorId) {
+      showToast('Seleziona un colore', 'error');
+      return;
+    }
+
+    const orderCode = createOrder(userId, fileName, fileLink, description, parseInt(colorId), parseInt(quantity));
+
+    if (orderCode) {
+      showToast(`Ordine ${orderCode} creato con successo!`, 'success');
       form.reset();
-      // Ricarico le richieste
-      loadUserRequests();
+      loadUserOrders(userId);
+      const user = getUserByUserId(userId);
+      if (user) loadUserInfo(user);
     } else {
-      showToast('Errore invio richiesta', 'error');
+      showToast('Errore nella creazione dell\'ordine', 'error');
     }
   });
 }
@@ -235,22 +201,17 @@ function initRequestForm() {
 // ========================================
 
 function initLogout() {
-  // Seleziono il bottone logout
-  const logoutBtn = document.getElementById('logout-btn');
-  if (!logoutBtn) return;
-  
-  // Aggiungo event listener click
-  logoutBtn.addEventListener('click', () => {
-    logout();
-  });
+  const btn = document.getElementById('logout-btn');
+  if (btn) {
+    btn.addEventListener('click', () => { logout(); });
+  }
 }
 
 // ========================================
-// TOAST (Semplice implementazione inline)
+// TOAST
 // ========================================
 
-function showToast(message, type = 'info') {
-  // Creo il container se non esiste
+function showToast(message, type) {
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
@@ -258,21 +219,15 @@ function showToast(message, type = 'info') {
     container.className = 'fixed bottom-4 right-4 z-50 space-y-2';
     document.body.appendChild(container);
   }
-  
-  // Creo l'elemento toast
+
   const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
+  toast.className = `toast toast-${type || 'info'}`;
   toast.textContent = message;
-  
-  // Aggiungo al container
   container.appendChild(toast);
-  
-  // Rimuovo dopo 4 secondi
+
   setTimeout(() => {
     toast.style.opacity = '0';
     toast.style.transform = 'translateX(100%)';
-    setTimeout(() => {
-      container.removeChild(toast);
-    }, 300);
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
   }, 4000);
 }

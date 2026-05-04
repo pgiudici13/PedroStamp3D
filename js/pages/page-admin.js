@@ -1,498 +1,465 @@
 // ========================================
-// PAGE-ADMIN.JS - Controller Dashboard Admin
+// PAGE-ADMIN.JS - Admin Dashboard v2.0
 // ========================================
 
-// Aspetto che il DOM sia caricato
+const statusLabels = {
+  pending: 'In Attesa', confirmed: 'Confermata', in_progress: 'In Lavorazione',
+  quality_check: 'Controllo Qualità', ready: 'Pronta', completed: 'Completata', cancelled: 'Cancellata'
+};
+
+const statusBadgeClass = {
+  pending: 'badge-pending', confirmed: 'badge-confirmed', in_progress: 'badge-in-progress',
+  quality_check: 'badge-quality_check', ready: 'badge-ready', completed: 'badge-completed', cancelled: 'badge-cancelled'
+};
+
+let ordersChart = null;
+
+// ========================================
+// INIT
+// ========================================
+
 document.addEventListener('DOMContentLoaded', async () => {
-  // Inizializzo le icone Lucide
+  await initDb();
   lucide.createIcons();
-  
-  // Verifico l'autenticazione admin (senza reindirizzamento)
-  if (!requireAuth('admin')) {
-    // Se non autenticato, mostro messaggio di errore
-    document.body.innerHTML = `
-      <div class="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div class="text-center">
-          <h1 class="text-3xl font-serif text-white mb-4" style="font-family: 'Playfair Display', serif;">Accesso Non Autorizzato</h1>
-          <p class="text-[#a0a0a0] mb-6">Devi effettuare il login come admin per accedere a questa pagina.</p>
-          <a href="login.html" class="px-6 py-3 bg-[#00d4aa] text-black font-semibold rounded-lg hover:bg-[#00c49a] transition-all">Vai al Login</a>
-        </div>
-      </div>
-    `;
+
+  const session = getSession();
+  if (!session || session.role !== 'admin') {
+    window.location.href = 'login.html';
     return;
   }
-  
-  // Inizializzo il database
-  try {
-    await initDb();
-  } catch (error) {
-    console.error('Errore inizializzazione database:', error);
-    showToast('Errore caricamento database', 'error');
-    return;
-  }
-  
-  // Inizializzo la navigazione sidebar
-  initSidebarNavigation();
-  
-  // Carico la vista dashboard di default
-  loadDashboardView();
-  
-  // Inizializzo i modali
+
+  initSidebar();
   initModals();
-  
-  // Inizializzo i form
   initForms();
-  
-  // Inizializzo il logout
-  initLogout();
-  
-  // Inizializzo export/import DB
-  initDbExportImport();
+  initDbOperations();
+  loadDashboardView();
 });
 
 // ========================================
-// NAVIGAZIONE SIDEBAR
+// SIDEBAR NAV
 // ========================================
 
-function initSidebarNavigation() {
-  // Seleziono tutti i link di navigazione
-  const navLinks = document.querySelectorAll('.admin-nav-item, .nav-link');
-  const allViews = Array.from(document.querySelectorAll('.view-content'));
-  
-  // Per ogni link
-  navLinks.forEach((link) => {
-    // Aggiungo event listener click
-    link.addEventListener('click', (e) => {
-      // Prevengo il comportamento default
-      e.preventDefault();
+function initSidebar() {
+  const navItems = document.querySelectorAll('[data-view]');
+  const sidebar = document.getElementById('admin-sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const menuBtn = document.getElementById('mobile-menu-btn');
 
-      // Vista corrente (prima visibile)
-      const currentView = allViews.find((v) => !v.classList.contains('hidden'));
-      
-      // Rimuovo la classe active da tutti i link
-      navLinks.forEach((l) => {
-        l.classList.remove('active', 'text-[#00d4aa]', 'bg-[#1a1a1a]');
-        if (!l.classList.contains('text-[#666666]')) {
-          l.classList.add('text-[#666666]');
-        }
-      });
-      
-      // Aggiungo la classe active al link cliccato
-      link.classList.add('active', 'text-[#00d4aa]', 'bg-[#1a1a1a]');
-      link.classList.remove('text-[#666666]');
-      
-      // Ottengo la vista da caricare
-      const view = link.getAttribute('data-view');
-
-      // Funzione che mostra la vista selezionata con animazione
-      const showNextView = () => {
-        // Nascondo tutte le viste e pulisco classi animazione
-        allViews.forEach((v) => {
-          v.classList.remove('view-enter', 'view-exit');
-          v.classList.add('hidden');
-        });
-
-        // Mostro la vista selezionata
-        const viewElement = document.getElementById(`view-${view}`);
-        if (!viewElement) return;
-
-        viewElement.classList.remove('hidden');
-        viewElement.classList.remove('view-exit');
-        viewElement.classList.add('view-enter');
-
-        // Carico i dati specifici della vista
-        switch (view) {
-          case 'dashboard':
-            loadDashboardView();
-            break;
-          case 'requests':
-            loadRequestsView();
-            break;
-          case 'users':
-            loadUsersView();
-            break;
-          case 'colors':
-            loadColorsView();
-            break;
-          case 'plans':
-            loadPlansView();
-            break;
-          case 'settings':
-            loadSettingsView();
-            break;
-        }
-      };
-      
-      // Se ho una vista corrente, faccio exit e poi enter (altrimenti mostro subito)
-      if (currentView) {
-        currentView.classList.remove('view-enter');
-        currentView.classList.add('view-exit');
-        setTimeout(() => {
-          showNextView();
-        }, 220);
-      } else {
-        showNextView();
-      }
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const view = item.getAttribute('data-view');
+      switchView(view);
+      navItems.forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
     });
   });
+
+  menuBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+  });
+
+  document.getElementById('admin-logout-btn').addEventListener('click', () => { logout(); });
+}
+
+function switchView(viewName) {
+  document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+  const targetView = document.getElementById(`view-${viewName}`);
+  if (targetView) {
+    targetView.classList.remove('hidden');
+    targetView.classList.add('view-enter');
+    setTimeout(() => targetView.classList.remove('view-enter'), 400);
+  }
+
+  const loaders = {
+    dashboard: loadDashboardView,
+    orders: loadOrdersView,
+    users: loadUsersView,
+    colors: loadColorsView,
+    plans: loadPlansView
+  };
+
+  if (loaders[viewName]) loaders[viewName]();
 }
 
 // ========================================
-// VISTA DASHBOARD
+// DASHBOARD VIEW
 // ========================================
 
 function loadDashboardView() {
-  // Carico le metriche
   const metrics = getDashboardMetrics();
-  
-  // Aggiorno le card metriche
-  document.getElementById('metric-pending').textContent = metrics.pending;
-  document.getElementById('metric-in-progress').textContent = metrics.inProgress;
-  document.getElementById('metric-ready').textContent = metrics.ready;
-  document.getElementById('metric-users').textContent = metrics.users;
-  
-  // Carico le ultime richieste
-  loadRecentRequests();
-  
-  // Carico il grafico
-  loadRequestsChart();
+  const grid = document.getElementById('metrics-grid');
+
+  grid.innerHTML = [
+    { label: 'In Attesa', value: metrics.pending, color: '#f59e0b' },
+    { label: 'In Lavorazione', value: metrics.inProgress, color: '#8b5cf6' },
+    { label: 'Pronte', value: metrics.ready, color: '#22c55e' },
+    { label: 'Completate', value: metrics.completed, color: '#00d4aa' },
+    { label: 'Totale Ordini', value: metrics.totalOrders, color: '#6366f1' },
+    { label: 'Utenti Attivi', value: metrics.users, color: '#22d3ee' }
+  ].map(m => `
+    <div class="metric-card">
+      <div class="flex items-center justify-between mb-3">
+        <div class="metric-label">${m.label}</div>
+        <div class="w-2 h-2 rounded-full" style="background: ${m.color};"></div>
+      </div>
+      <div class="metric-value">${m.value}</div>
+    </div>
+  `).join('');
+
+  loadRecentOrders();
+  loadOrdersChart();
 }
 
-function loadRecentRequests() {
-  // Ottengo tutte le richieste
-  const requests = getAllRequests();
-  
-  // Prendo le prime 5
-  const recentRequests = requests.slice(0, 5);
-  
-  // Seleziono la tabella
-  const tableBody = document.getElementById('recent-requests-table');
-  if (!tableBody) return;
-  
-  // Se non ci sono richieste
-  if (recentRequests.length === 0) {
-    tableBody.innerHTML = `
-      <tr>
-        <td colspan="6" class="text-center text-[#666666] py-8">Nessuna richiesta</td>
-      </tr>
-    `;
+function loadRecentOrders() {
+  const orders = getAllOrders().slice(0, 5);
+  const tbody = document.getElementById('recent-orders-table');
+  if (!tbody) return;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-[#55556a] py-6 text-sm">Nessun ordine</td></tr>';
     return;
   }
-  
-  // Genero l'HTML delle righe
-  tableBody.innerHTML = recentRequests.map((request) => {
-    const statusBadge = getStatusBadge(request.status);
-    
-    return `
-      <tr class="border-b border-[#222222] hover:bg-[#1a1a1a] transition-colors">
-        <td class="py-3 px-4 text-[#a0a0a0]">#${request.id}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.user_name || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.plan_name || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.priority}</td>
-        <td class="py-3 px-4">${statusBadge}</td>
-        <td class="py-3 px-4">
-          <button class="text-[#00d4aa] hover:underline text-sm" onclick="viewRequestDetails(${request.id})">Dettagli</button>
-        </td>
-      </tr>
-    `;
-  }).join('');
+
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td><span class="font-mono text-xs text-[#00d4aa]">${o.order_code}</span></td>
+      <td class="text-[#8b8b9e]">${o.user_name || o.user_id || '-'}</td>
+      <td><span class="badge ${statusBadgeClass[o.status] || 'badge-pending'}">${statusLabels[o.status] || o.status}</span></td>
+      <td><button class="text-[#00d4aa] text-xs hover:underline" onclick="viewOrderDetail(${o.id})">Dettagli</button></td>
+    </tr>
+  `).join('');
 }
 
-function loadRequestsChart() {
-  // Ottengo tutte le richieste
-  const requests = getAllRequests();
-  
-  // Raggruppo per giorno (ultimi 7 giorni)
-  const last7Days = [];
+function loadOrdersChart() {
+  const orders = getAllOrders();
+  const last7 = [];
   const today = new Date();
-  
   for (let i = 6; i >= 0; i--) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - i);
-    last7Days.push(date.toISOString().slice(0, 10));
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    last7.push(d.toISOString().slice(0, 10));
   }
-  
-  const requestsPerDay = last7Days.map((date) => {
-    return requests.filter((r) => r.created_at && r.created_at.startsWith(date)).length;
-  });
-  
-  // Seleziono il canvas
-  const ctx = document.getElementById('requests-chart');
+
+  const perDay = last7.map(date => orders.filter(o => o.created_at && o.created_at.startsWith(date)).length);
+  const ctx = document.getElementById('orders-chart');
   if (!ctx) return;
-  
-  // Creo il grafico
-  new Chart(ctx, {
+
+  if (ordersChart) ordersChart.destroy();
+
+  ordersChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: last7Days.map((d) => new Date(d).toLocaleDateString('it-IT', { weekday: 'short' })),
+      labels: last7.map(d => new Date(d).toLocaleDateString('it-IT', { weekday: 'short' })),
       datasets: [{
-        label: 'Richieste',
-        data: requestsPerDay,
+        label: 'Ordini',
+        data: perDay,
         borderColor: '#00d4aa',
-        backgroundColor: 'rgba(0, 212, 170, 0.2)',
+        backgroundColor: 'rgba(0, 212, 170, 0.1)',
         fill: true,
-        tension: 0.4
+        tension: 0.4,
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#00d4aa'
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false
-        }
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        x: {
-          grid: {
-            color: '#222222'
-          },
-          ticks: {
-            color: '#666666'
-          }
-        },
-        y: {
-          grid: {
-            color: '#222222'
-          },
-          ticks: {
-            color: '#666666'
-          },
-          beginAtZero: true
-        }
+        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#55556a', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#55556a', font: { size: 11 } }, beginAtZero: true }
       }
     }
   });
 }
 
 // ========================================
-// VISTA RICHIESTE
+// ORDERS VIEW
 // ========================================
 
-function loadRequestsView() {
-  // Ottengo tutte le richieste
-  const requests = getAllRequests();
-  
-  // Seleziono la tabella
-  const tableBody = document.getElementById('requests-table');
-  if (!tableBody) return;
-  
-  // Se non ci sono richieste
-  if (requests.length === 0) {
-    tableBody.innerHTML = `
-      <tr>
-        <td colspan="8" class="text-center text-[#666666] py-8">Nessuna richiesta</td>
-      </tr>
-    `;
+function loadOrdersView() {
+  renderOrdersTable(getAllOrders());
+
+  document.getElementById('order-search').addEventListener('input', filterOrders);
+  document.getElementById('order-status-filter').addEventListener('change', filterOrders);
+}
+
+function filterOrders() {
+  const search = document.getElementById('order-search').value.toLowerCase();
+  const statusFilter = document.getElementById('order-status-filter').value;
+  let orders = getAllOrders();
+
+  if (search) {
+    orders = orders.filter(o =>
+      (o.order_code || '').toLowerCase().includes(search) ||
+      (o.user_name || '').toLowerCase().includes(search) ||
+      (o.user_user_id || '').toLowerCase().includes(search)
+    );
+  }
+  if (statusFilter) {
+    orders = orders.filter(o => o.status === statusFilter);
+  }
+
+  renderOrdersTable(orders);
+}
+
+function renderOrdersTable(orders) {
+  const tbody = document.getElementById('orders-table');
+  if (!tbody) return;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-[#55556a] py-8 text-sm">Nessun ordine trovato</td></tr>';
     return;
   }
-  
-  // Genero l'HTML delle righe
-  tableBody.innerHTML = requests.map((request) => {
-    const statusBadge = getStatusBadge(request.status);
-    
-    return `
-      <tr class="border-b border-[#222222] hover:bg-[#1a1a1a] transition-colors">
-        <td class="py-3 px-4 text-[#a0a0a0]">#${request.id}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.user_name || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.file_path || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.color_name || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${request.priority}</td>
-        <td class="py-3 px-4">${statusBadge}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${new Date(request.created_at).toLocaleDateString('it-IT')}</td>
-        <td class="py-3 px-4">
-          <button class="text-[#00d4aa] hover:underline text-sm" onclick="viewRequestDetails(${request.id})">Dettagli</button>
-        </td>
-      </tr>
-    `;
-  }).join('');
+
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td><span class="font-mono text-xs text-[#00d4aa]">${o.order_code}</span></td>
+      <td class="text-[#8b8b9e]">${o.user_name || '-'}</td>
+      <td class="text-[#8b8b9e]">${o.file_name || o.file_link || '-'}</td>
+      <td>
+        <div class="flex items-center gap-1.5">
+          ${o.color_hex ? `<div class="w-3 h-3 rounded-full" style="background:${o.color_hex}; border: 1px solid rgba(255,255,255,0.1);"></div>` : ''}
+          <span class="text-[#8b8b9e]">${o.color_name || '-'}</span>
+        </div>
+      </td>
+      <td class="text-[#8b8b9e]">${o.priority}</td>
+      <td><span class="badge ${statusBadgeClass[o.status] || 'badge-pending'}">${statusLabels[o.status] || o.status}</span></td>
+      <td class="text-[#55556a]">${o.created_at ? new Date(o.created_at).toLocaleDateString('it-IT') : '-'}</td>
+      <td><button class="text-[#00d4aa] text-xs hover:underline" onclick="viewOrderDetail(${o.id})">Dettagli</button></td>
+    </tr>
+  `).join('');
 }
 
 // ========================================
-// VISTA UTENTI
+// ORDER DETAIL MODAL
+// ========================================
+
+function viewOrderDetail(orderId) {
+  const orders = getAllOrders();
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+
+  const tracking = getTrackingByOrderId(orderId);
+  const modal = document.getElementById('order-modal');
+  const content = document.getElementById('order-modal-content');
+
+  const allStatuses = ['pending', 'confirmed', 'in_progress', 'quality_check', 'ready', 'completed', 'cancelled'];
+
+  content.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-lg font-bold text-gradient">${order.order_code}</span>
+        <span class="badge ${statusBadgeClass[order.status] || 'badge-pending'}">${statusLabels[order.status] || order.status}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div><div class="text-[#55556a] text-xs mb-0.5">Utente</div><div class="text-[#8b8b9e]">${order.user_name || '-'}</div></div>
+        <div><div class="text-[#55556a] text-xs mb-0.5">File</div><div class="text-[#8b8b9e]">${order.file_name || order.file_link || '-'}</div></div>
+        <div><div class="text-[#55556a] text-xs mb-0.5">Colore</div><div class="flex items-center gap-1.5 text-[#8b8b9e]">${order.color_hex ? `<div class="w-3 h-3 rounded-full" style="background:${order.color_hex};border:1px solid rgba(255,255,255,0.1);"></div>` : ''}${order.color_name || '-'}</div></div>
+        <div><div class="text-[#55556a] text-xs mb-0.5">Priorità</div><div class="text-[#8b8b9e]">${order.priority}</div></div>
+        <div class="col-span-2"><div class="text-[#55556a] text-xs mb-0.5">Descrizione</div><div class="text-[#8b8b9e]">${order.description || '-'}</div></div>
+      </div>
+      <div class="border-t border-white/[0.06] pt-4">
+        <div class="text-xs font-semibold text-white mb-2">Aggiorna Stato</div>
+        <div class="flex gap-2 flex-wrap">
+          ${allStatuses.filter(s => s !== order.status).map(s => `
+            <button class="text-xs px-3 py-1.5 rounded-md border border-white/[0.06] text-[#8b8b9e] hover:text-white hover:border-[#00d4aa] transition-all"
+              onclick="changeOrderStatus(${order.id}, '${s}')">
+              ${statusLabels[s]}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="border-t border-white/[0.06] pt-4">
+        <div class="text-xs font-semibold text-white mb-2">Note Admin</div>
+        <textarea id="admin-notes-${order.id}" class="textarea-base text-xs" rows="2" placeholder="Aggiungi note...">${order.admin_notes || ''}</textarea>
+        <button class="admin-btn admin-btn-primary mt-2 text-xs" onclick="saveAdminNotes(${order.id})">Salva Note</button>
+      </div>
+      ${tracking.length > 0 ? `
+        <div class="border-t border-white/[0.06] pt-4">
+          <div class="text-xs font-semibold text-white mb-3">Cronologia</div>
+          <div class="tracking-timeline">
+            ${tracking.map((t, i) => `
+              <div class="tracking-step">
+                <div class="tracking-dot ${i === tracking.length - 1 ? 'active' : 'completed'}">
+                  <div class="w-2 h-2 rounded-full ${i === tracking.length - 1 ? 'bg-[#00d4aa]' : 'bg-white'}"></div>
+                </div>
+                <div>
+                  <div class="text-xs font-medium text-white">${statusLabels[t.status] || t.status}</div>
+                  ${t.message ? `<div class="text-[10px] text-[#8b8b9e]">${t.message}</div>` : ''}
+                  <div class="text-[10px] text-[#55556a]">${t.changed_at ? new Date(t.changed_at).toLocaleString('it-IT') : ''}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  modal.classList.add('active');
+  lucide.createIcons();
+}
+
+function changeOrderStatus(orderId, newStatus) {
+  const message = statusLabels[newStatus] || newStatus;
+  updateOrderStatus(orderId, newStatus, `Stato aggiornato a: ${message}`, 'ADMIN');
+  showToast(`Stato aggiornato a "${message}"`, 'success');
+  document.getElementById('order-modal').classList.remove('active');
+  loadDashboardView();
+  loadOrdersView();
+}
+
+function saveAdminNotes(orderId) {
+  const notes = document.getElementById(`admin-notes-${orderId}`).value;
+  updateOrderNotes(orderId, notes);
+  showToast('Note salvate', 'success');
+}
+
+// ========================================
+// USERS VIEW
 // ========================================
 
 function loadUsersView() {
-  // Ottengo tutti gli utenti
   const users = getAllUsers();
-  
-  // Seleziono la tabella
-  const tableBody = document.getElementById('users-table');
-  if (!tableBody) return;
-  
-  // Se non ci sono utenti
+  const tbody = document.getElementById('users-table');
+  if (!tbody) return;
+
   if (users.length === 0) {
-    tableBody.innerHTML = `
-      <tr>
-        <td colspan="8" class="text-center text-[#666666] py-8">Nessun utente</td>
-      </tr>
-    `;
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-[#55556a] py-8 text-sm">Nessun utente</td></tr>';
     return;
   }
-  
-  // Genero l'HTML delle righe
-  tableBody.innerHTML = users.map((user) => {
-    const statusBadge = user.status === 'active' 
-      ? '<span class="badge badge-completed">Attivo</span>'
-      : '<span class="badge badge-cancelled">Disabilitato</span>';
-    
+
+  tbody.innerHTML = users.map(u => {
+    const initial = (u.name || u.user_id).charAt(0).toUpperCase();
+    const color = u.avatar_color || '#00d4aa';
+    const isAdmin = u.user_id === 'ADMIN';
+
     return `
-      <tr class="border-b border-[#222222] hover:bg-[#1a1a1a] transition-colors">
-        <td class="py-3 px-4 text-[#a0a0a0]">#${user.id}</td>
-        <td class="py-3 px-4 text-white">${user.name}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${user.user_id}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${user.plan_id || 'N/A'}</td>
-        <td class="py-3 px-4 text-[#00d4aa]">${user.credits}</td>
-        <td class="py-3 px-4">${statusBadge}</td>
-        <td class="py-3 px-4 text-[#a0a0a0]">${user.created_by}</td>
-        <td class="py-3 px-4">
-          <button class="text-[#00d4aa] hover:underline text-sm mr-2" onclick="editUser(${user.id})">Modifica</button>
-          <button class="text-[#ef4444] hover:underline text-sm" onclick="disableUser(${user.id})">Disabilita</button>
+      <tr>
+        <td>
+          <div class="flex items-center gap-2.5">
+            <div class="avatar w-7 h-7 text-xs" style="background: ${color};">${initial}</div>
+            <span class="text-white text-sm">${u.name || '-'}</span>
+          </div>
+        </td>
+        <td><span class="font-mono text-xs text-[#8b8b9e]">${u.user_id}</span></td>
+        <td class="text-[#8b8b9e]">${u.plan_name || '-'}</td>
+        <td class="text-[#00d4aa] font-medium">${u.credits || 0}</td>
+        <td><span class="badge ${u.status === 'active' ? 'badge-completed' : 'badge-cancelled'}">${u.status === 'active' ? 'Attivo' : 'Disattivato'}</span></td>
+        <td class="text-[#55556a]">${u.created_at ? new Date(u.created_at).toLocaleDateString('it-IT') : '-'}</td>
+        <td>
+          ${!isAdmin ? `
+            <div class="flex gap-1">
+              <button class="btn-icon w-7 h-7" onclick="${u.status === 'active' ? `disableUser('${u.user_id}')` : `enableUser('${u.user_id}')`}; loadUsersView();" title="${u.status === 'active' ? 'Disattiva' : 'Attiva'}">
+                <i data-lucide="${u.status === 'active' ? 'user-x' : 'user-check'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button class="btn-icon w-7 h-7" onclick="if(confirm('Eliminare questo utente?')){deleteUser('${u.user_id}'); loadUsersView();}" title="Elimina">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i>
+              </button>
+            </div>
+          ` : '<span class="text-[10px] text-[#55556a]">Admin</span>'}
         </td>
       </tr>
     `;
   }).join('');
+
+  lucide.createIcons();
 }
 
 // ========================================
-// VISTA COLORI
+// COLORS VIEW
 // ========================================
 
 function loadColorsView() {
-  // Ottengo tutti i colori
   const colors = getAllColors();
-  
-  // Seleziono la griglia
-  const colorsGrid = document.getElementById('colors-grid');
-  if (!colorsGrid) return;
-  
-  // Se non ci sono colori
+  const grid = document.getElementById('colors-grid');
+  if (!grid) return;
+
   if (colors.length === 0) {
-    colorsGrid.innerHTML = `
-      <div class="col-span-full text-center text-[#666666] py-8">
-        <p>Nessun colore disponibile</p>
-      </div>
-    `;
+    grid.innerHTML = '<div class="empty-state col-span-full"><p class="text-sm text-[#55556a]">Nessun colore</p></div>';
     return;
   }
-  
-  // Genero l'HTML delle card
-  colorsGrid.innerHTML = colors.map((color) => {
-    const availabilityBadge = color.available
-      ? '<span class="badge badge-completed">Disponibile</span>'
-      : '<span class="badge badge-cancelled">Esaurito</span>';
-    
-    return `
-      <div class="bg-[#111111] border border-[#222222] rounded-xl p-6 hover:bg-[#1a1a1a] transition-colors">
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 rounded-lg" style="background-color: ${color.hex_code};"></div>
-          ${availabilityBadge}
-        </div>
-        <h3 class="font-semibold text-white mb-2">${color.name}</h3>
-        <p class="text-[#666666] text-sm mb-4">${color.hex_code}</p>
-        <div class="flex gap-2">
-          <button class="text-[#00d4aa] hover:underline text-sm" onclick="toggleColor(${color.id})">Toggle</button>
-          <button class="text-[#ef4444] hover:underline text-sm" onclick="deleteColor(${color.id})">Elimina</button>
-        </div>
+
+  grid.innerHTML = colors.map(c => `
+    <div class="color-card ${!c.available ? 'opacity-40' : ''}">
+      <div class="color-swatch" style="background: ${c.hex_code};"></div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm text-white">${c.name}</div>
+        <div class="text-xs text-[#55556a] font-mono">${c.hex_code}</div>
       </div>
-    `;
-  }).join('');
+      <div class="flex gap-1">
+        <button class="btn-icon w-7 h-7" onclick="toggleColorAvailability(${c.id}); loadColorsView();" title="${c.available ? 'Disattiva' : 'Attiva'}">
+          <i data-lucide="${c.available ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+        </button>
+        <button class="btn-icon w-7 h-7" onclick="if(confirm('Eliminare?')){deleteColor(${c.id}); loadColorsView();}" title="Elimina">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i>
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  lucide.createIcons();
 }
 
 // ========================================
-// VISTA PIANI
+// PLANS VIEW
 // ========================================
 
 function loadPlansView() {
-  // Ottengo tutti i piani
   const plans = getAllPlans();
-  
-  // Seleziono la griglia
-  const plansGrid = document.getElementById('plans-grid');
-  if (!plansGrid) return;
-  
-  // Se non ci sono piani
-  if (plans.length === 0) {
-    plansGrid.innerHTML = `
-      <div class="col-span-full text-center text-[#666666] py-8">
-        <p>Nessun piano disponibile</p>
+  const grid = document.getElementById('plans-grid');
+  if (!grid) return;
+
+  grid.innerHTML = plans.map(p => `
+    <div class="plan-card ${p.priority_level === 3 ? 'featured' : ''}">
+      <h3 class="text-base font-semibold text-white mb-2">${p.name}</h3>
+      <div class="text-2xl font-bold text-gradient mb-3">${p.credits} <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+      <div class="space-y-2 text-xs text-[#8b8b9e]">
+        <div class="flex justify-between"><span>Richieste/mese</span><span class="text-white">${p.monthly_requests === -1 ? 'Illimitato' : p.monthly_requests}</span></div>
+        <div class="flex justify-between"><span>Livello priorità</span><span class="text-white">${p.priority_level}</span></div>
+        <div class="flex justify-between"><span>Supporto</span><span class="text-white capitalize">${p.support_level}</span></div>
       </div>
-    `;
-    return;
-  }
-  
-  // Genero l'HTML delle card
-  plansGrid.innerHTML = plans.map((plan) => {
-    return `
-      <div class="bg-[#111111] border border-[#222222] rounded-xl p-6 hover:bg-[#1a1a1a] transition-colors">
-        <h3 class="font-semibold text-white mb-2">${plan.name}</h3>
-        <div class="text-[48px] font-bold text-[#00d4aa] mb-4">${plan.credits}</div>
-        <ul class="space-y-2 text-sm text-[#a0a0a0]">
-          <li>Richieste/mese: ${plan.monthly_requests === -1 ? 'Illimitate' : plan.monthly_requests}</li>
-          <li>Priorità: ${plan.priority_level}</li>
-          <li>Supporto: ${plan.support_level}</li>
-        </ul>
-      </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 }
 
 // ========================================
-// VISTA IMPOSTAZIONI
-// ========================================
-
-function loadSettingsView() {
-  // La vista impostazioni è già statica nell'HTML
-  // Qui posso aggiungere logica extra se necessario
-}
-
-// ========================================
-// MODAL
+// MODALS
 // ========================================
 
 function initModals() {
-  // Modal dettagli richiesta
-  const requestModal = document.getElementById('request-modal');
-  const closeRequestModalBtn = document.getElementById('close-modal-btn');
-  
-  if (closeRequestModalBtn) {
-    closeRequestModalBtn.addEventListener('click', () => {
-      requestModal.classList.add('hidden');
-    });
-  }
-  
-  // Modal aggiungi utente
-  const userModal = document.getElementById('user-modal');
-  const addUserBtn = document.getElementById('add-user-btn');
-  const closeUserModalBtn = document.getElementById('close-user-modal-btn');
-  
-  if (addUserBtn) {
-    addUserBtn.addEventListener('click', () => {
-      userModal.classList.remove('hidden');
-    });
-  }
-  
-  if (closeUserModalBtn) {
-    closeUserModalBtn.addEventListener('click', () => {
-      userModal.classList.add('hidden');
-    });
-  }
-  
-  // Modal aggiungi colore
-  const colorModal = document.getElementById('color-modal');
-  const addColorBtn = document.getElementById('add-color-btn');
-  const closeColorModalBtn = document.getElementById('close-color-modal-btn');
-  
-  if (addColorBtn) {
-    addColorBtn.addEventListener('click', () => {
-      colorModal.classList.remove('hidden');
-    });
-  }
-  
-  if (closeColorModalBtn) {
-    closeColorModalBtn.addEventListener('click', () => {
-      colorModal.classList.add('hidden');
-    });
+  const setupModal = (btnId, modalId, closeBtnId) => {
+    const btn = document.getElementById(btnId);
+    const modal = document.getElementById(modalId);
+    const close = document.getElementById(closeBtnId);
+    if (btn) btn.addEventListener('click', () => modal.classList.add('active'));
+    if (close) close.addEventListener('click', () => modal.classList.remove('active'));
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+  };
+
+  setupModal('add-user-btn', 'user-modal', 'close-user-modal');
+  setupModal('add-color-btn', 'color-modal', 'close-color-modal');
+
+  const closeOrderModal = document.getElementById('close-order-modal');
+  const orderModal = document.getElementById('order-modal');
+  if (closeOrderModal) closeOrderModal.addEventListener('click', () => orderModal.classList.remove('active'));
+  if (orderModal) orderModal.addEventListener('click', (e) => { if (e.target === orderModal) orderModal.classList.remove('active'); });
+
+  // Populate plan select in user modal
+  const planSelect = document.getElementById('new-user-plan');
+  if (planSelect) {
+    const plans = getAllPlans();
+    planSelect.innerHTML = plans.map(p => `<option value="${p.id}">${p.name} (${p.credits} crediti)</option>`).join('');
   }
 }
 
@@ -501,45 +468,37 @@ function initModals() {
 // ========================================
 
 function initForms() {
-  // Form aggiungi utente
-  const addUserForm = document.getElementById('add-user-form');
-  if (addUserForm) {
-    addUserForm.addEventListener('submit', (e) => {
+  const userForm = document.getElementById('add-user-form');
+  if (userForm) {
+    userForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      const name = document.getElementById('new-user-name').value;
-      const userId = document.getElementById('new-user-id').value;
+      const name = document.getElementById('new-user-name').value.trim();
+      const userId = document.getElementById('new-user-id').value.trim();
       const password = document.getElementById('new-user-password').value;
       const planId = parseInt(document.getElementById('new-user-plan').value);
-      
-      const success = createUser(name, userId, password, planId, 'ADMIN');
-      
-      if (success) {
-        showToast('Utente creato con successo', 'success');
-        document.getElementById('user-modal').classList.add('hidden');
-        addUserForm.reset();
+
+      if (createUser(name, userId, password, planId, 'ADMIN')) {
+        showToast(`Utente "${userId}" creato`, 'success');
+        userForm.reset();
+        document.getElementById('user-modal').classList.remove('active');
         loadUsersView();
       } else {
-        showToast('Errore creazione utente', 'error');
+        showToast('Errore creazione utente (ID duplicato?)', 'error');
       }
     });
   }
-  
-  // Form aggiungi colore
-  const addColorForm = document.getElementById('add-color-form');
-  if (addColorForm) {
-    addColorForm.addEventListener('submit', (e) => {
+
+  const colorForm = document.getElementById('add-color-form');
+  if (colorForm) {
+    colorForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      const name = document.getElementById('new-color-name').value;
-      const hexCode = document.getElementById('new-color-hex').value;
-      
-      const success = addColor(name, hexCode);
-      
-      if (success) {
-        showToast('Colore aggiunto con successo', 'success');
-        document.getElementById('color-modal').classList.add('hidden');
-        addColorForm.reset();
+      const name = document.getElementById('new-color-name').value.trim();
+      const hex = document.getElementById('new-color-hex').value;
+
+      if (addColor(name, hex)) {
+        showToast(`Colore "${name}" aggiunto`, 'success');
+        colorForm.reset();
+        document.getElementById('color-modal').classList.remove('active');
         loadColorsView();
       } else {
         showToast('Errore aggiunta colore', 'error');
@@ -549,153 +508,84 @@ function initForms() {
 }
 
 // ========================================
-// EXPORT/IMPORT DB
+// DB OPERATIONS
 // ========================================
 
-function initDbExportImport() {
-  // Export DB
+function initDbOperations() {
   const exportDbBtn = document.getElementById('export-db-btn');
-  const exportDbSettingsBtn = document.getElementById('export-db-settings-btn');
-  
-  [exportDbBtn, exportDbSettingsBtn].forEach((btn) => {
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const success = exportDatabaseToFile();
-        if (success) {
-          showToast('Database esportato con successo', 'success');
-        } else {
-          showToast('Errore export database', 'error');
-        }
-      });
-    }
-  });
-  
-  // Import DB
-  const importDbInput = document.getElementById('import-db-input');
-  if (importDbInput) {
-    importDbInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      
-      if (confirm('Sei sicuro di voler importare questo database? Questo sovrascriverà il database corrente.')) {
-        try {
-          await importDatabaseFromFile(file);
-          showToast('Database importato con successo', 'success');
-          // Ricarico la vista corrente
-          location.reload();
-        } catch (error) {
-          showToast('Errore import database', 'error');
-        }
+  if (exportDbBtn) {
+    exportDbBtn.addEventListener('click', () => {
+      exportDatabaseToFile();
+      showToast('Database esportato', 'success');
+    });
+  }
+
+  const exportJsonBtn = document.getElementById('export-json-btn');
+  if (exportJsonBtn) {
+    exportJsonBtn.addEventListener('click', () => {
+      const json = exportToJson();
+      if (json) {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pedrostamp3d_export_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON esportato', 'success');
       }
     });
   }
-}
 
-// ========================================
-// LOGOUT
-// ========================================
+  const importInput = document.getElementById('import-db-input');
+  if (importInput) {
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      importDatabaseFromFile(file);
+      showToast('Database importato. Ricaricamento...', 'success');
+      setTimeout(() => window.location.reload(), 1500);
+    });
+  }
 
-function initLogout() {
-  const logoutBtn = document.getElementById('admin-logout-btn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      logout();
+  const resetBtn = document.getElementById('reset-db-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('Eliminare TUTTI i dati? Questa azione non può essere annullata.')) return;
+      if (!confirm('Sei sicuro? Il database verrà completamente resettato.')) return;
+      clearIndexedDb();
+      showToast('Database resettato. Ricaricamento...', 'info');
+      setTimeout(() => window.location.reload(), 1500);
     });
   }
 }
 
-// ========================================
-// FUNZIONI GLOBALI (per onclick inline)
-// ========================================
-
-// Dettagli richiesta
-window.viewRequestDetails = function(requestId) {
-  // Implementazione: aprirei il modal con i dettagli
-  console.log('View request details:', requestId);
-  showToast('Dettagli richiesta non implementati ancora', 'info');
-};
-
-// Modifica utente
-window.editUser = function(userId) {
-  console.log('Edit user:', userId);
-  showToast('Modifica utente non implementata ancora', 'info');
-};
-
-// Disabilita utente
-window.disableUser = function(userId) {
-  if (confirm('Sei sicuro di voler disabilitare questo utente?')) {
-    const success = disableUser(userId);
-    if (success) {
-      showToast('Utente disabilitato', 'success');
-      loadUsersView();
-    } else {
-      showToast('Errore disabilitazione utente', 'error');
-    }
-  }
-};
-
-// Toggle colore
-window.toggleColor = function(colorId) {
-  const success = toggleColorAvailability(colorId);
-  if (success) {
-    showToast('Disponibilità colore aggiornata', 'success');
-    loadColorsView();
-  } else {
-    showToast('Errore aggiornamento colore', 'error');
-  }
-};
-
-// Elimina colore
-window.deleteColor = function(colorId) {
-  if (confirm('Sei sicuro di voler eliminare questo colore?')) {
-    const success = deleteColor(colorId);
-    if (success) {
-      showToast('Colore eliminato', 'success');
-      loadColorsView();
-    } else {
-      showToast('Errore eliminazione colore', 'error');
-    }
-  }
-};
-
-// ========================================
-// UTILITY
-// ========================================
-
-function getStatusBadge(status) {
-  const statusMap = {
-    pending: { class: 'badge-pending', label: 'In attesa' },
-    in_progress: { class: 'badge-in-progress', label: 'In lavorazione' },
-    ready: { class: 'badge-ready', label: 'Pronta' },
-    completed: { class: 'badge-completed', label: 'Completata' },
-    cancelled: { class: 'badge-cancelled', label: 'Cancellata' }
-  };
-  
-  const statusInfo = statusMap[status] || { class: 'badge-pending', label: status };
-  
-  return `<span class="badge ${statusInfo.class}">${statusInfo.label}</span>`;
+function clearIndexedDb() {
+  const request = indexedDB.deleteDatabase('PedroStamp3D');
+  request.onsuccess = () => console.log('IndexedDB cleared');
 }
 
-function showToast(message, type = 'info') {
+// ========================================
+// TOAST
+// ========================================
+
+function showToast(message, type) {
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
     container.id = 'toast-container';
-    container.className = 'fixed bottom-4 right-4 z-50 space-y-2';
+    container.className = 'fixed bottom-4 right-4 z-[200] space-y-2';
     document.body.appendChild(container);
   }
-  
+
   const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
+  toast.className = `toast toast-${type || 'info'}`;
   toast.textContent = message;
-  
   container.appendChild(toast);
-  
+
   setTimeout(() => {
     toast.style.opacity = '0';
     toast.style.transform = 'translateX(100%)';
-    setTimeout(() => {
-      container.removeChild(toast);
-    }, 300);
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
   }, 4000);
 }

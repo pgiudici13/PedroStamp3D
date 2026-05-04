@@ -1,104 +1,125 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!-- Imposto la codifica dei caratteri -->
   <meta charset="UTF-8">
-  <!-- Imposto la viewport per il responsive -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Titolo della pagina -->
   <title>PedroStamp3D - Stampe 3D Personalizzate</title>
-  <!-- Descrizione meta per SEO -->
-  <meta name="description" content="PedroStamp3D: la tua piattaforma per stampe 3D 100% GRATUITE. Richiedi stampe personalizzate, monitora lo stato e ricevi i tuoi oggetti.">
-  
-  <!-- Carico Google Fonts: Playfair Display per titoli, Inter per corpo, JetBrains Mono per codice -->
+  <meta name="description" content="PedroStamp3D: stampe 3D 100% GRATUITE. Richiedi stampe personalizzate, monitora lo stato e ricevi i tuoi oggetti.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
-  
-  <!-- Carico Tailwind CSS via CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Carico sql.js via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-  
-  <!-- Carico Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Collego il file CSS principale -->
   <link rel="stylesheet" href="css/main.css">
-  <!-- Collego il file CSS dei componenti -->
   <link rel="stylesheet" href="css/components.css">
-  <!-- Collego il file CSS delle animazioni -->
   <link rel="stylesheet" href="css/animations.css">
 </head>
-<body class="bg-[#0a0a0a] text-white">
-  <!-- Header con navigazione -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-[#222222]">
-    <div class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
-      <!-- Logo -->
-      <a href="#" class="text-2xl font-serif text-white" style="font-family: 'Playfair Display', serif;">PedroStamp3D</a>
-      <!-- Navigazione desktop - Stato non loggato -->
-      <nav id="nav-logged-out" class="hidden md:flex items-center gap-8" style="display: flex;">
-        <a href="#come-funziona" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Come Funziona</a>
-        <a href="#piani" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Piani</a>
-        <a href="#faq" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">FAQ</a>
-        <a href="login.html" class="px-4 py-2 bg-[#00d4aa] text-black font-semibold rounded-lg hover:bg-[#00c49a] transition-all">Login</a>
+<body class="bg-[#060609] text-white noise-overlay">
+
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06]" style="background: rgba(6,6,9,0.85); backdrop-filter: blur(20px);">
+    <div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold tracking-tight" style="font-family: 'Playfair Display', serif;">
+        <span class="text-gradient">Pedro</span><span class="text-white">Stamp3D</span>
+      </a>
+      <nav id="nav-logged-out" class="hidden md:flex items-center gap-6">
+        <a href="#come-funziona" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Come Funziona</a>
+        <a href="#piani" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Piani</a>
+        <a href="tracking.html" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Traccia Ordine</a>
+        <a href="#faq" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">FAQ</a>
+        <a href="login.html" class="btn-primary text-sm px-5 py-2">Accedi</a>
       </nav>
-      <!-- Navigazione desktop - Stato loggato utente -->
-      <nav id="nav-logged-user" class="hidden md:flex items-center gap-8" style="display: none;">
-        <a href="#come-funziona" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Come Funziona</a>
-        <a href="#piani" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Piani</a>
-        <a href="#faq" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">FAQ</a>
-        <a href="dashboard.html" class="px-4 py-2 bg-[#00d4aa] text-black font-semibold rounded-lg hover:bg-[#00c49a] transition-all">Dashboard</a>
-        <button id="logout-btn-header" class="px-4 py-2 border border-[#333333] text-white font-semibold rounded-lg hover:bg-[#1a1a1a] transition-all">Logout</button>
+      <nav id="nav-logged-user" class="hidden md:flex items-center gap-6" style="display:none;">
+        <a href="#come-funziona" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Come Funziona</a>
+        <a href="tracking.html" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Traccia Ordine</a>
+        <a href="dashboard.html" class="btn-primary text-sm px-5 py-2">Dashboard</a>
+        <button id="logout-btn-header" class="btn-secondary text-sm px-4 py-2">Logout</button>
       </nav>
-      <!-- Navigazione desktop - Stato loggato admin -->
-      <nav id="nav-logged-admin" class="hidden md:flex items-center gap-8" style="display: none;">
-        <a href="#come-funziona" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Come Funziona</a>
-        <a href="#piani" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">Piani</a>
-        <a href="#faq" class="text-[#a0a0a0] hover:text-[#00d4aa] transition-colors">FAQ</a>
-        <a href="admin.html" class="px-4 py-2 bg-[#00d4aa] text-black font-semibold rounded-lg hover:bg-[#00c49a] transition-all">Admin Panel</a>
-        <button id="logout-btn-admin" class="px-4 py-2 border border-[#333333] text-white font-semibold rounded-lg hover:bg-[#1a1a1a] transition-all">Logout</button>
+      <nav id="nav-logged-admin" class="hidden md:flex items-center gap-6" style="display:none;">
+        <a href="tracking.html" class="text-sm text-[#8b8b9e] hover:text-white transition-colors">Traccia Ordine</a>
+        <a href="admin.html" class="btn-primary text-sm px-5 py-2">Admin Panel</a>
+        <button id="logout-btn-admin" class="btn-secondary text-sm px-4 py-2">Logout</button>
       </nav>
-      <!-- Menu mobile (hamburger) -->
-      <button class="md:hidden text-white">
-        <i data-lucide="menu"></i>
+      <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+        <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden border-t border-white/[0.06] px-6 py-4 space-y-3" style="background: rgba(6,6,9,0.95);">
+      <a href="#come-funziona" class="block text-sm text-[#8b8b9e] hover:text-white">Come Funziona</a>
+      <a href="#piani" class="block text-sm text-[#8b8b9e] hover:text-white">Piani</a>
+      <a href="tracking.html" class="block text-sm text-[#8b8b9e] hover:text-white">Traccia Ordine</a>
+      <a href="#faq" class="block text-sm text-[#8b8b9e] hover:text-white">FAQ</a>
+      <a href="login.html" class="block btn-primary text-sm text-center px-5 py-2">Accedi</a>
     </div>
   </header>
 
-  <!-- Griglia quadrati animati (fuori dalla hero section per coprire tutto lo schermo) -->
-  <div id="hero-squares-grid" class="hero-squares-grid"></div>
+  <!-- Hero -->
+  <section class="min-h-screen flex items-center relative overflow-hidden">
+    <div class="hero-grid"></div>
+    <div class="absolute inset-0 bg-gradient-mesh"></div>
+    <!-- Accent orbs -->
+    <div class="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full opacity-20 blur-[120px]" style="background: radial-gradient(circle, rgba(0,212,170,0.4), transparent 70%);"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full opacity-15 blur-[100px]" style="background: radial-gradient(circle, rgba(99,102,241,0.4), transparent 70%);"></div>
 
-  <!-- Hero Section -->
-  <section class="min-h-screen flex items-center justify-center relative overflow-hidden">
-    <!-- Grid pattern di sfondo -->
-    <div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(#151515 1px, transparent 1px), linear-gradient(90deg, #151515 1px, transparent 1px); background-size: 40px 40px;"></div>
-    <!-- Gradient mesh -->
-    <div class="absolute inset-0 bg-gradient-radial from-[#00d4aa]/10 to-transparent"></div>
-    
-    <div class="max-w-[1200px] mx-auto px-8 pt-20 relative z-10">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <!-- Colonna sinistra: testo -->
-        <div class="text-center md:text-left">
-          <!-- Titolo principale con gradient text glow -->
-          <h1 class="text-[64px] md:text-[72px] font-serif text-gradient leading-tight mb-4 text-glow" style="font-family: 'Playfair Display', serif; letter-spacing: -0.02em;">PedroStamp3D</h1>
-          <!-- Sottotitolo -->
-          <h2 class="text-xl md:text-2xl text-[#a0a0a0] mb-6">La Tua Piattaforma per Stampe 3D Personalizzate</h2>
-          <!-- Paragrafo descrittivo -->
-          <p class="text-[#a0a0a0] mb-8 max-w-md">Stampe 3D 100% GRATUITE. Nessun costo, neanche materiale. Contatta l'admin per il tuo account.</p>
-          <!-- CTA principali -->
-          <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <a href="login.html" class="px-8 py-4 bg-[#00d4aa] text-black font-semibold rounded-xl hover:bg-[#00c49a] hover:scale-105 transition-all btn-ripple pulse shadow-lg shadow-[#00d4aa]/20">Inizia Gratis</a>
-            <a href="#piani" class="px-8 py-4 border border-[#333333] text-white font-semibold rounded-xl hover:border-[#00d4aa] hover:text-[#00d4aa] hover:scale-102 transition-all btn-ripple glass glass-hover">Scopri i Piani</a>
+    <div class="max-w-[1200px] mx-auto px-6 pt-16 relative z-10 w-full">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] mb-6 animate-fade-in">
+            <div class="w-1.5 h-1.5 rounded-full bg-[#00d4aa] animate-pulse"></div>
+            <span class="text-xs text-[#8b8b9e] font-medium">100% Gratuito &bull; Nessun Costo</span>
+          </div>
+          <h1 class="text-[52px] lg:text-[64px] font-bold leading-[1.05] mb-6 animate-fade-in-up" style="font-family: 'Playfair Display', serif;">
+            Stampe 3D<br><span class="text-gradient">Personalizzate</span>
+          </h1>
+          <p class="text-[#8b8b9e] text-lg mb-8 max-w-md leading-relaxed animate-fade-in-up-delay-1">
+            La tua piattaforma per stampe 3D gratuite. Richiedi, monitora e ritira i tuoi oggetti in pochi semplici passi.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 animate-fade-in-up-delay-2">
+            <a href="login.html" class="btn-primary px-8 py-3.5 text-base">
+              Inizia Gratis
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="tracking.html" class="btn-secondary px-8 py-3.5 text-base">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              Traccia Ordine
+            </a>
           </div>
         </div>
-        <!-- Colonna destra: hero 3D (placeholder per ora) -->
-        <div class="relative">
-          <div class="aspect-[4/3] card flex items-center justify-center float">
-            <div class="text-center">
-              <i data-lucide="box" class="w-24 h-24 text-[#00d4aa] mx-auto mb-4 icon-bounce"></i>
-              <p class="text-[#666666]">Hero 3D placeholder</p>
+        <div class="hidden lg:block animate-fade-in-scale">
+          <div class="relative">
+            <div class="card-glow p-8 float">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-lg bg-[#00d4aa]/10 flex items-center justify-center">
+                  <i data-lucide="box" class="w-5 h-5 text-[#00d4aa]"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-medium text-white">Nuovo Ordine</div>
+                  <div class="text-xs text-[#55556a]">PS3D-A7K2M9</div>
+                </div>
+                <span class="badge badge-pending ml-auto">In Attesa</span>
+              </div>
+              <div class="space-y-3 mb-6">
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#55556a]">File</span>
+                  <span class="text-[#8b8b9e]">portachiavi.stl</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#55556a]">Colore</span>
+                  <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-[#3182CE]"></div>
+                    <span class="text-[#8b8b9e]">Blu</span>
+                  </div>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#55556a]">Priorità</span>
+                  <span class="text-[#00d4aa]">50 crediti</span>
+                </div>
+              </div>
+              <div class="h-1.5 bg-white/[0.04] rounded-full overflow-hidden">
+                <div class="h-full w-1/4 rounded-full" style="background: var(--gradient-primary);"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -106,324 +127,227 @@
     </div>
   </section>
 
-  <!-- Sezione Social Proof (loghi) -->
-  <section class="py-20 bg-[#0f0f0f] border-y border-[#222222]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <p class="text-center text-[#666666] text-xs uppercase tracking-widest mb-8">Trusted By</p>
-      <div class="flex flex-wrap justify-center gap-12 md:gap-16">
-        <!-- Placeholder loghi -->
-        <div class="text-[#444444] hover:text-[#00d4aa] transition-colors cursor-pointer">MakerBot</div>
-        <div class="text-[#444444] hover:text-[#00d4aa] transition-colors cursor-pointer">Prusa Research</div>
-        <div class="text-[#444444] hover:text-[#00d4aa] transition-colors cursor-pointer">Ultimaker</div>
-        <div class="text-[#444444] hover:text-[#00d4aa] transition-colors cursor-pointer">Bambu Lab</div>
-        <div class="text-[#444444] hover:text-[#00d4aa] transition-colors cursor-pointer">Creality</div>
+  <!-- How it Works -->
+  <section id="come-funziona" class="py-24 relative z-10">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-[40px] font-bold text-white mb-3 reveal" style="font-family: 'Playfair Display', serif;">Come Funziona</h2>
+        <p class="text-[#8b8b9e] max-w-lg mx-auto reveal">Tre semplici passi per ottenere la tua stampa 3D personalizzata</p>
       </div>
-    </div>
-  </section>
-
-  <!-- Sezione Come Funziona -->
-  <section id="come-funziona" class="py-32 bg-[#0a0a0a]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <h2 class="text-[48px] font-serif text-white text-center mb-4 animate-on-scroll" style="font-family: 'Playfair Display', serif;">Come Funziona</h2>
-      <p class="text-[#a0a0a0] text-center max-w-2xl mx-auto mb-16 animate-on-scroll">Tre semplici passi per ricevere la tua stampa 3D</p>
-      
-      <div class="grid md:grid-cols-3 gap-8">
-        <!-- Step 1 -->
-        <div class="card animate-scale-on-scroll">
-          <div class="text-gradient text-6xl font-bold opacity-30 mb-4">01</div>
-          <i data-lucide="crown" class="w-12 h-12 text-[#00d4aa] mb-4 icon-bounce"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">Ottieni il Tuo Account</h3>
-          <p class="text-[#a0a0a0]">Contatta l'admin per ricevere il tuo ID, password e piano assegnato (tutto gratuito)</p>
+      <div class="grid md:grid-cols-3 gap-6 stagger-children">
+        <div class="card-glow p-6 reveal">
+          <div class="w-10 h-10 rounded-lg bg-[#00d4aa]/10 flex items-center justify-center mb-4">
+            <i data-lucide="user-plus" class="w-5 h-5 text-[#00d4aa]"></i>
+          </div>
+          <div class="text-xs text-[#00d4aa] font-semibold uppercase tracking-wider mb-2">Passo 01</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Ottieni il Tuo Account</h3>
+          <p class="text-sm text-[#8b8b9e] leading-relaxed">Contatta l'admin per ricevere il tuo ID, password e piano assegnato. Tutto completamente gratuito.</p>
         </div>
-        <!-- Step 2 -->
-        <div class="card animate-scale-on-scroll">
-          <div class="text-gradient text-6xl font-bold opacity-30 mb-4">02</div>
-          <i data-lucide="upload" class="w-12 h-12 text-[#00d4aa] mb-4 icon-bounce"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">Invia la Richiesta</h3>
-          <p class="text-[#a0a0a0]">Carica il tuo file STL o descrivi l'oggetto che vuoi stampare</p>
+        <div class="card-glow p-6 reveal">
+          <div class="w-10 h-10 rounded-lg bg-[#6366f1]/10 flex items-center justify-center mb-4">
+            <i data-lucide="send" class="w-5 h-5 text-[#6366f1]"></i>
+          </div>
+          <div class="text-xs text-[#6366f1] font-semibold uppercase tracking-wider mb-2">Passo 02</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Invia la Richiesta</h3>
+          <p class="text-sm text-[#8b8b9e] leading-relaxed">Dalla dashboard, inserisci il nome del file STL, scegli il colore e descrivi il tuo oggetto.</p>
         </div>
-        <!-- Step 3 -->
-        <div class="card animate-scale-on-scroll">
-          <div class="text-gradient text-6xl font-bold opacity-30 mb-4">03</div>
-          <i data-lucide="package" class="w-12 h-12 text-[#00d4aa] mb-4 icon-bounce"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">Ricevi la Tua Stampa</h3>
-          <p class="text-[#a0a0a0]">Monitora lo stato della tua richiesta e ritira quando è pronta</p>
+        <div class="card-glow p-6 reveal">
+          <div class="w-10 h-10 rounded-lg bg-[#22d3ee]/10 flex items-center justify-center mb-4">
+            <i data-lucide="package" class="w-5 h-5 text-[#22d3ee]"></i>
+          </div>
+          <div class="text-xs text-[#22d3ee] font-semibold uppercase tracking-wider mb-2">Passo 03</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Ritira la Stampa</h3>
+          <p class="text-sm text-[#8b8b9e] leading-relaxed">Monitora lo stato in tempo reale e ritira la tua stampa quando è pronta. Semplice!</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Sezione Bento Grid Features -->
-  <section class="py-32 bg-[#0a0a0a]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <h2 class="text-[48px] font-serif text-white text-center mb-4 animate-on-scroll" style="font-family: 'Playfair Display', serif;">Tutto Ciò di cui Hai Bisogno</h2>
-      <p class="text-[#a0a0a0] text-center max-w-2xl mx-auto mb-16 animate-on-scroll">Funzionalità pensate per semplificare la tua esperienza di stampa 3D</p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Box 1: Grande 2x2 -->
-        <div class="md:col-span-2 card animate-scale-on-scroll">
-          <i data-lucide="infinity" class="w-8 h-8 text-[#00d4aa] mb-4 icon-pulse"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">Richieste Illimitate</h3>
-          <p class="text-[#a0a0a0] mb-4">Invia quante richieste vuoi in base al tuo piano</p>
-          <div class="text-gradient text-6xl font-bold">∞</div>
-        </div>
-        <!-- Box 2: Piccolo 1x1 -->
-        <div class="card animate-scale-on-scroll">
-          <i data-lucide="layers" class="w-8 h-8 text-[#00d4aa] mb-4 icon-bounce"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">5 Piani Disponibili</h3>
-          <p class="text-[#a0a0a0]">Dal piano Free al Premium, scegli ciò che fa per te</p>
-        </div>
-        <!-- Box 3: Piccolo 1x1 -->
-        <div class="card animate-scale-on-scroll">
-          <i data-lucide="clock" class="w-8 h-8 text-[#00d4aa] mb-4 icon-rotate"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">Tracking in Tempo Reale</h3>
-          <p class="text-[#a0a0a0]">Monitora lo stato della tua stampa sempre</p>
-        </div>
-        <!-- Box 4: Piccolo 1x1 -->
-        <div class="card animate-scale-on-scroll">
-          <i data-lucide="palette" class="w-8 h-8 text-[#00d4aa] mb-4 icon-bounce"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">10+ Colori PLA</h3>
-          <p class="text-[#a0a0a0]">Scegli tra una vasta gamma di colori per la tua stampa</p>
-        </div>
-        <!-- Box 5: Grande 2x1 -->
-        <div class="md:col-span-2 card animate-scale-on-scroll">
-          <i data-lucide="shield-check" class="w-8 h-8 text-[#00d4aa] mb-4 icon-pulse"></i>
-          <h3 class="text-xl font-semibold text-white mb-2">100% Sicuro e Locale</h3>
-          <p class="text-[#a0a0a0] mb-4">Il tuo database è nel tuo browser, nessun dato viene inviato a server esterni</p>
-          <div class="flex items-center gap-2 text-gradient">
-            <i data-lucide="check-circle" class="w-5 h-5"></i>
-            <span>Privacy garantita</span>
+  <!-- Features Bento -->
+  <section class="py-24 relative z-10">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-[40px] font-bold text-white mb-3 reveal" style="font-family: 'Playfair Display', serif;">Funzionalità</h2>
+        <p class="text-[#8b8b9e] max-w-lg mx-auto reveal">Tutto ciò di cui hai bisogno per gestire le tue stampe 3D</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 stagger-children">
+        <div class="md:col-span-2 card p-6 reveal">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-[#00d4aa]/10 flex items-center justify-center">
+              <i data-lucide="activity" class="w-4 h-4 text-[#00d4aa]"></i>
+            </div>
+            <h3 class="text-base font-semibold text-white">Tracking in Tempo Reale</h3>
+          </div>
+          <p class="text-sm text-[#8b8b9e] mb-4">Monitora ogni fase del tuo ordine: dalla ricezione alla stampa, dal controllo qualità al ritiro.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="badge badge-pending">In Attesa</span>
+            <span class="badge badge-confirmed">Confermata</span>
+            <span class="badge badge-in-progress">In Stampa</span>
+            <span class="badge badge-ready">Pronta</span>
+            <span class="badge badge-completed">Completata</span>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sezione Tecnologia Locale -->
-  <section class="py-32 bg-[#0f0f0f]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <!-- Colonna sinistra -->
-        <div>
-          <h2 class="text-[48px] font-serif text-white mb-4" style="font-family: 'Playfair Display', serif;">Tecnologia Locale e Sicura</h2>
-          <h3 class="text-lg text-[#a0a0a0] mb-6">Database integrato nei file, zero configurazione</h3>
-          <p class="text-[#a0a0a0] mb-8">PedroStamp3D utilizza SQLite, un database locale integrato direttamente nei file del progetto. Nessun server esterno, nessuna configurazione complessa, massima privacy e velocità.</p>
-          <ul class="space-y-4">
-            <li class="flex items-center gap-3 text-[#a0a0a0]">
-              <i data-lucide="check" class="w-5 h-5 text-[#00d4aa]"></i>
-              Zero dipendenze esterne
-            </li>
-            <li class="flex items-center gap-3 text-[#a0a0a0]">
-              <i data-lucide="check" class="w-5 h-5 text-[#00d4aa]"></i>
-              Setup in 30 secondi
-            </li>
-            <li class="flex items-center gap-3 text-[#a0a0a0]">
-              <i data-lucide="check" class="w-5 h-5 text-[#00d4aa]"></i>
-              Dati sempre sul tuo dispositivo
-            </li>
-            <li class="flex items-center gap-3 text-[#a0a0a0]">
-              <i data-lucide="check" class="w-5 h-5 text-[#00d4aa]"></i>
-              Backup con un semplice copia-incolla
-            </li>
-          </ul>
+        <div class="card p-6 reveal">
+          <div class="w-8 h-8 rounded-lg bg-[#6366f1]/10 flex items-center justify-center mb-3">
+            <i data-lucide="layers" class="w-4 h-4 text-[#6366f1]"></i>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-2">5 Piani</h3>
+          <p class="text-sm text-[#8b8b9e]">Da Starter a Enterprise, ogni piano offre crediti diversi per la priorità</p>
         </div>
-        <!-- Colonna destra: card codice glassmorphism -->
-        <div class="card">
-          <pre class="text-sm overflow-x-auto" style="font-family: 'JetBrains Mono', monospace;"><code class="text-[#a0a0a0]"><span class="text-[#00d4aa]">// Database locale integrato</span>
-<span class="text-[#00a8ff]">const</span> db = <span class="text-[#00a8ff]">new</span> SQLite(<span class="text-[#00d4aa]">'pedrostamp3d.db'</span>);
-
-<span class="text-[#00d4aa]">// Richiesta di stampa</span>
-<span class="text-[#00a8ff]">await</span> db.insert(<span class="text-[#00d4aa]">'requests'</span>, {
-  userId: user.id,
-  file: <span class="text-[#00d4aa]">'modello.stl'</span>,
-  priority: user.credits,
-  status: <span class="text-[#00d4aa]">'pending'</span>
-});</code></pre>
+        <div class="card p-6 reveal">
+          <div class="w-8 h-8 rounded-lg bg-[#22d3ee]/10 flex items-center justify-center mb-3">
+            <i data-lucide="palette" class="w-4 h-4 text-[#22d3ee]"></i>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-2">12+ Colori PLA</h3>
+          <p class="text-sm text-[#8b8b9e]">Ampia gamma di filamenti colorati per ogni progetto</p>
+        </div>
+        <div class="md:col-span-2 card p-6 reveal">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-[#f59e0b]/10 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#f59e0b]"></i>
+            </div>
+            <h3 class="text-base font-semibold text-white">Database Locale e Sicuro</h3>
+          </div>
+          <p class="text-sm text-[#8b8b9e]">Tutti i dati restano nel tuo browser. Database SQLite integrato, nessun server esterno, privacy garantita.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Sezione Statistiche -->
-  <section class="py-32 bg-[#0a0a0a]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <h2 class="text-[48px] font-serif text-white text-center mb-16 animate-on-scroll" style="font-family: 'Playfair Display', serif;">Numeri che Parlano</h2>
-      
+  <!-- Stats -->
+  <section class="py-24 relative z-10 border-y border-white/[0.04]" style="background: rgba(12,12,18,0.5);">
+    <div class="max-w-[1200px] mx-auto px-6">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div class="card text-center animate-scale-on-scroll">
-          <i data-lucide="file-text" class="w-6 h-6 text-[#333333] mx-auto mb-4"></i>
-          <div class="text-[56px] font-bold text-gradient mb-2 counter" data-target="500">0</div>
-          <div class="text-[#a0a0a0] uppercase tracking-wider text-sm">Richieste Completate</div>
+        <div class="text-center reveal">
+          <div class="text-[40px] font-bold text-gradient mb-1 counter-value" data-target="500">0</div>
+          <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium">Stampe Completate</div>
         </div>
-        <div class="card text-center animate-scale-on-scroll">
-          <i data-lucide="layers" class="w-6 h-6 text-[#333333] mx-auto mb-4"></i>
-          <div class="text-[56px] font-bold text-gradient mb-2 counter" data-target="5">0</div>
-          <div class="text-[#a0a0a0] uppercase tracking-wider text-sm">Piani Disponibili</div>
+        <div class="text-center reveal">
+          <div class="text-[40px] font-bold text-gradient mb-1">5</div>
+          <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium">Piani Disponibili</div>
         </div>
-        <div class="card text-center animate-scale-on-scroll">
-          <i data-lucide="clock" class="w-6 h-6 text-[#333333] mx-auto mb-4"></i>
-          <div class="text-[56px] font-bold text-gradient mb-2">24h</div>
-          <div class="text-[#a0a0a0] uppercase tracking-wider text-sm">Tempo Medio di Consegna</div>
+        <div class="text-center reveal">
+          <div class="text-[40px] font-bold text-gradient mb-1">24h</div>
+          <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium">Tempo Medio</div>
         </div>
-        <div class="card text-center animate-scale-on-scroll">
-          <i data-lucide="smile" class="w-6 h-6 text-[#333333] mx-auto mb-4"></i>
-          <div class="text-[56px] font-bold text-gradient mb-2 counter" data-target="100">0</div>
-          <div class="text-[#a0a0a0] uppercase tracking-wider text-sm">% Soddisfazione Clienti</div>
+        <div class="text-center reveal">
+          <div class="text-[40px] font-bold text-gradient mb-1 counter-value" data-target="100">0</div>
+          <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium">% Soddisfazione</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Sezione Pricing -->
-  <section id="piani" class="py-32 bg-[#0a0a0a]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <h2 class="text-[48px] font-serif text-white text-center mb-4 animate-on-scroll" style="font-family: 'Playfair Display', serif;">Scegli il Tuo Piano</h2>
-      <p class="text-[#a0a0a0] text-center max-w-2xl mx-auto mb-16 animate-on-scroll">Ogni piano offre crediti diversi per la priorità delle tue richieste</p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+  <!-- Pricing -->
+  <section id="piani" class="py-24 relative z-10">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-[40px] font-bold text-white mb-3 reveal" style="font-family: 'Playfair Display', serif;">Piani</h2>
+        <p class="text-[#8b8b9e] max-w-lg mx-auto reveal">Tutti i piani sono gratuiti. I crediti determinano la priorità delle tue richieste.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 stagger-children">
         <!-- Starter -->
-        <div class="card animate-scale-on-scroll">
-          <h3 class="text-xl font-semibold text-white mb-2">Starter</h3>
-          <div class="text-[32px] font-bold text-gradient mb-4">GRATIS</div>
-          <div class="text-[48px] font-bold text-white mb-4">10</div>
-          <ul class="space-y-3 mb-6 text-sm text-[#a0a0a0]">
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> 5 richieste/mese</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Priorità bassa</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Supporto email</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Colori PLA tutti</li>
+        <div class="card p-5 reveal">
+          <h3 class="text-sm font-semibold text-white mb-1">Starter</h3>
+          <div class="text-2xl font-bold text-gradient mb-3">10 <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+          <ul class="space-y-2 mb-5 text-xs text-[#8b8b9e]">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> 5 richieste/mese</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Priorità base</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Supporto email</li>
           </ul>
-          <button class="w-full py-3 glass glass-hover text-white font-semibold rounded-xl transition-all border border-[#333333] hover:border-[#00d4aa] hover:text-[#00d4aa]">Scegli Questo Piano</button>
+          <button class="btn-secondary w-full py-2 text-xs">Scegli Piano</button>
         </div>
-        
         <!-- Basic -->
-        <div class="card animate-scale-on-scroll">
-          <h3 class="text-xl font-semibold text-white mb-2">Basic</h3>
-          <div class="text-[32px] font-bold text-gradient mb-4">GRATIS</div>
-          <div class="text-[48px] font-bold text-white mb-4">25</div>
-          <ul class="space-y-3 mb-6 text-sm text-[#a0a0a0]">
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> 10 richieste/mese</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Priorità media-bassa</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Supporto email</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Colori PLA tutti</li>
+        <div class="card p-5 reveal">
+          <h3 class="text-sm font-semibold text-white mb-1">Basic</h3>
+          <div class="text-2xl font-bold text-gradient mb-3">25 <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+          <ul class="space-y-2 mb-5 text-xs text-[#8b8b9e]">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> 10 richieste/mese</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Priorità media</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Supporto email</li>
           </ul>
-          <button class="w-full py-3 glass glass-hover text-white font-semibold rounded-xl transition-all border border-[#333333] hover:border-[#00d4aa] hover:text-[#00d4aa]">Scegli Questo Piano</button>
+          <button class="btn-secondary w-full py-2 text-xs">Scegli Piano</button>
         </div>
-        
-        <!-- Pro (Consigliato) -->
-        <div class="card animate-scale-on-scroll relative border border-[#00d4aa]/50">
-          <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-animated text-black text-xs font-bold px-4 py-1 rounded-full shadow-lg shadow-[#00d4aa]/30">PIÙ POPOLARE</div>
-          <h3 class="text-xl font-semibold text-white mb-2 mt-2">Pro</h3>
-          <div class="text-[32px] font-bold text-gradient mb-4">GRATIS</div>
-          <div class="text-[48px] font-bold text-white mb-4">50</div>
-          <ul class="space-y-3 mb-6 text-sm text-[#a0a0a0]">
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> 20 richieste/mese</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Priorità media</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Supporto chat</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Colori PLA tutti</li>
+        <!-- Pro -->
+        <div class="card p-5 reveal border border-[#00d4aa]/20 relative">
+          <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full text-black" style="background: var(--gradient-primary);">Popolare</div>
+          <h3 class="text-sm font-semibold text-white mb-1 mt-1">Pro</h3>
+          <div class="text-2xl font-bold text-gradient mb-3">50 <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+          <ul class="space-y-2 mb-5 text-xs text-[#8b8b9e]">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> 20 richieste/mese</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Priorità alta</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Supporto chat</li>
           </ul>
-          <button class="w-full py-3 bg-[#00d4aa] text-black font-semibold rounded-xl hover:bg-[#00c49a] hover:scale-105 transition-all shadow-lg shadow-[#00d4aa]/20">Scegli Questo Piano</button>
+          <button class="btn-primary w-full py-2 text-xs">Scegli Piano</button>
         </div>
-        
         <!-- Advanced -->
-        <div class="card animate-scale-on-scroll">
-          <h3 class="text-xl font-semibold text-white mb-2">Advanced</h3>
-          <div class="text-[32px] font-bold text-gradient mb-4">GRATIS</div>
-          <div class="text-[48px] font-bold text-white mb-4">100</div>
-          <ul class="space-y-3 mb-6 text-sm text-[#a0a0a0]">
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> 50 richieste/mese</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Priorità alta</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Supporto chat</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Colori PLA tutti</li>
+        <div class="card p-5 reveal">
+          <h3 class="text-sm font-semibold text-white mb-1">Advanced</h3>
+          <div class="text-2xl font-bold text-gradient mb-3">100 <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+          <ul class="space-y-2 mb-5 text-xs text-[#8b8b9e]">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> 50 richieste/mese</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Priorità molto alta</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Supporto chat</li>
           </ul>
-          <button class="w-full py-3 glass glass-hover text-white font-semibold rounded-xl transition-all border border-[#333333] hover:border-[#00d4aa] hover:text-[#00d4aa]">Scegli Questo Piano</button>
+          <button class="btn-secondary w-full py-2 text-xs">Scegli Piano</button>
         </div>
-        
         <!-- Enterprise -->
-        <div class="card animate-scale-on-scroll">
-          <h3 class="text-xl font-semibold text-white mb-2">Enterprise</h3>
-          <div class="text-[32px] font-bold text-gradient mb-4">GRATIS</div>
-          <div class="text-[48px] font-bold text-white mb-4">250</div>
-          <ul class="space-y-3 mb-6 text-sm text-[#a0a0a0]">
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Richieste illimitate</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Priorità massima</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Supporto prioritario</li>
-            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#00d4aa]"></i> Colori PLA tutti</li>
+        <div class="card p-5 reveal">
+          <h3 class="text-sm font-semibold text-white mb-1">Enterprise</h3>
+          <div class="text-2xl font-bold text-gradient mb-3">250 <span class="text-sm font-normal text-[#55556a]">crediti</span></div>
+          <ul class="space-y-2 mb-5 text-xs text-[#8b8b9e]">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Richieste illimitate</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Massima priorità</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00d4aa]"></i> Supporto prioritario</li>
           </ul>
-          <button class="w-full py-3 glass glass-hover text-white font-semibold rounded-xl transition-all border border-[#333333] hover:border-[#00d4aa] hover:text-[#00d4aa]">Scegli Questo Piano</button>
+          <button class="btn-secondary w-full py-2 text-xs">Scegli Piano</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Sezione FAQ -->
-  <section id="faq" class="py-32 bg-[#0f0f0f]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <h2 class="text-[48px] font-serif text-white text-center mb-16 animate-on-scroll" style="font-family: 'Playfair Display', serif;">Domande Frequenti</h2>
-      
-      <div class="max-w-3xl mx-auto space-y-4">
-        <!-- FAQ 1 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Le stampe sono davvero gratuite?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            Sì, al 100%. Non ci sono costi per gli utenti, neanche per il materiale di stampa. I piani determinano solo la priorità delle richieste e il numero di crediti disponibili.
+  <!-- FAQ -->
+  <section id="faq" class="py-24 relative z-10">
+    <div class="max-w-[700px] mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-[40px] font-bold text-white mb-3 reveal" style="font-family: 'Playfair Display', serif;">FAQ</h2>
+        <p class="text-[#8b8b9e] reveal">Risposte alle domande più frequenti</p>
+      </div>
+      <div class="space-y-3" id="faq-list">
+        <div class="faq-item card cursor-pointer reveal" data-faq>
+          <div class="flex items-center justify-between p-5" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">È davvero tutto gratuito?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#55556a] transition-transform"></i>
+          </div>
+          <div class="faq-answer hidden px-5 pb-5">
+            <p class="text-sm text-[#8b8b9e] leading-relaxed">Sì, completamente! Non ci sono costi per gli utenti, neanche per il materiale. I piani determinano solo la priorità delle richieste e il numero di crediti.</p>
           </div>
         </div>
-        
-        <!-- FAQ 2 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Come funzionano i crediti?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            I crediti determinano la priorità della tua richiesta. Più crediti hai nel tuo piano, più alta sarà la priorità della tua stampa nella coda.
+        <div class="faq-item card cursor-pointer reveal" data-faq>
+          <div class="flex items-center justify-between p-5" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">Come invio il file STL?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#55556a] transition-transform"></i>
+          </div>
+          <div class="faq-answer hidden px-5 pb-5">
+            <p class="text-sm text-[#8b8b9e] leading-relaxed">I file STL vengono condivisi tramite Discord o WhatsApp. Nella dashboard inserisci il nome del file per riferimento e, opzionalmente, un link al file.</p>
           </div>
         </div>
-        
-        <!-- FAQ 3 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Quanto tempo ci vuole per una stampa?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            Il tempo medio di consegna è di 24 ore, ma può variare in base alla complessità dell'oggetto e al numero di richieste in coda. Puoi monitorare lo stato in tempo reale dalla dashboard.
+        <div class="faq-item card cursor-pointer reveal" data-faq>
+          <div class="flex items-center justify-between p-5" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">Come posso tracciare il mio ordine?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#55556a] transition-transform"></i>
+          </div>
+          <div class="faq-answer hidden px-5 pb-5">
+            <p class="text-sm text-[#8b8b9e] leading-relaxed">Ogni ordine ha un codice univoco (es. PS3D-A7K2M9). Usa la pagina "Traccia Ordine" o la tua dashboard per vedere lo stato in tempo reale.</p>
           </div>
         </div>
-        
-        <!-- FAQ 4 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Posso cambiare piano in qualsiasi momento?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            Sì, puoi contattare l'admin per richiedere un cambio di piano. L'admin valuterà la tua richiesta e aggiornerà il tuo account se necessario.
+        <div class="faq-item card cursor-pointer reveal" data-faq>
+          <div class="flex items-center justify-between p-5" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">I miei dati sono al sicuro?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#55556a] transition-transform"></i>
           </div>
-        </div>
-        
-        <!-- FAQ 5 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Quali formati di file sono accettati?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            Accettiamo principalmente file STL, che è lo standard per la stampa 3D. Se hai altri formati, contatta l'admin per verificare la compatibilità.
-          </div>
-        </div>
-        
-        <!-- FAQ 6 -->
-        <div class="card !p-0 animate-on-scroll">
-          <button class="w-full px-6 py-4 flex items-center justify-between text-left faq-toggle glass-hover">
-            <span class="font-semibold text-white">Quali colori PLA sono disponibili?</span>
-            <i data-lucide="plus" class="w-5 h-5 text-[#00d4aa] accordion-icon"></i>
-          </button>
-          <div class="px-6 py-4 text-[#a0a0a0] faq-content border-t border-[#222222]">
-            Disponiamo di una vasta gamma di colori PLA: bianco, nero, rosso, blu, verde, giallo, arancione, viola, rosa e grigio. L'admin gestisce la libreria dei colori e puoi selezionare quello preferito al momento della richiesta.
+          <div class="faq-answer hidden px-5 pb-5">
+            <p class="text-sm text-[#8b8b9e] leading-relaxed">Tutti i dati sono salvati localmente nel tuo browser tramite un database SQLite. Nessun dato viene inviato a server esterni.</p>
           </div>
         </div>
       </div>
@@ -431,54 +355,26 @@
   </section>
 
   <!-- Footer -->
-  <footer class="py-16 bg-[#080808] border-t border-[#222222]">
-    <div class="max-w-[1200px] mx-auto px-8">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-        <!-- Logo e tagline -->
-        <div>
-          <h3 class="text-2xl font-serif text-white mb-2" style="font-family: 'Playfair Display', serif;">PedroStamp3D</h3>
-          <p class="text-[#666666] text-sm">Stampe 3D per tutti</p>
+  <footer class="py-12 border-t border-white/[0.04] relative z-10">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-sm font-bold" style="font-family: 'Playfair Display', serif;">
+          <span class="text-gradient">Pedro</span><span class="text-white">Stamp3D</span>
         </div>
-        <!-- Link utili -->
-        <div>
-          <h4 class="font-semibold text-white mb-4">Link</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="#" class="text-[#666666] hover:text-[#00d4aa] transition-colors">Home</a></li>
-            <li><a href="#come-funziona" class="text-[#666666] hover:text-[#00d4aa] transition-colors">Come Funziona</a></li>
-            <li><a href="#piani" class="text-[#666666] hover:text-[#00d4aa] transition-colors">Piani</a></li>
-            <li><a href="#faq" class="text-[#666666] hover:text-[#00d4aa] transition-colors">FAQ</a></li>
-          </ul>
+        <div class="flex items-center gap-6 text-xs text-[#55556a]">
+          <a href="#come-funziona" class="hover:text-[#8b8b9e] transition-colors">Come Funziona</a>
+          <a href="#piani" class="hover:text-[#8b8b9e] transition-colors">Piani</a>
+          <a href="tracking.html" class="hover:text-[#8b8b9e] transition-colors">Traccia Ordine</a>
+          <a href="#faq" class="hover:text-[#8b8b9e] transition-colors">FAQ</a>
         </div>
-        <!-- Contatti -->
-        <div>
-          <h4 class="font-semibold text-white mb-4">Contatti</h4>
-          <a href="mailto:info@pedrostamp3d.com" class="text-[#00d4aa] text-sm hover:underline">info@pedrostamp3d.com</a>
-        </div>
-        <!-- Social -->
-        <div>
-          <h4 class="font-semibold text-white mb-4">Seguici</h4>
-          <div class="flex gap-4">
-            <a href="#" class="text-[#444444] hover:text-[#00d4aa] transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
-            <a href="#" class="text-[#444444] hover:text-[#00d4aa] transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
-            <a href="#" class="text-[#444444] hover:text-[#00d4aa] transition-colors"><i data-lucide="message-circle" class="w-5 h-5"></i></a>
-          </div>
-        </div>
-      </div>
-      <!-- Copyright -->
-      <div class="text-center text-[#444444] text-sm">
-        © 2026 PedroStamp3D. Tutti i diritti riservati.
+        <div class="text-xs text-[#3a3a4f]">&copy; 2026 PedroStamp3D</div>
       </div>
     </div>
   </footer>
 
-  <!-- Script del database e storage -->
   <script src="js/db.js"></script>
   <script src="js/storage.js"></script>
-  <!-- Script di autenticazione -->
   <script src="js/auth.js"></script>
-  <!-- Script effetti premium -->
-  <script src="js/effects.js"></script>
-  <!-- Script principale -->
   <script src="js/main.js"></script>
 </body>
 </html>
