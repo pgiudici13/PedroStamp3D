@@ -1,89 +1,63 @@
 // ========================================
-// DB.JS - Gestione Database SQLite (sql.js)
+// DB.JS - Database SQLite + JSON Seed Data
 // ========================================
 
-// Variabile globale per il database
 let db = null;
-// Variabile globale per sql.js
 let SQL = null;
 
 // ========================================
-// INIZIALIZZAZIONE DATABASE
+// INITIALIZATION
 // ========================================
 
-// Funzione per inizializzare il database
 async function initDb() {
   try {
-    // Se il database è già inizializzato, riuso quello globale
     if (window.db) {
       db = window.db;
       return db;
     }
 
-    // Carico sql.js
     SQL = await loadSqlJs();
     window.SQL = SQL;
-    
-    // Provo a caricare il database da IndexedDB
+
     const savedDb = await loadDbFromIndexedDb();
-    
+
     if (savedDb) {
-      // Se esiste un DB salvato, lo uso
       db = new SQL.Database(savedDb);
       window.db = db;
-      console.log('Database caricato da IndexedDB');
     } else {
-      // Altrimenti creo un nuovo database
       db = new SQL.Database();
       window.db = db;
-      console.log('Nuovo database creato');
-      
-      // Creo le tabelle
       createTables();
-      
-      // Popolo i dati iniziali
-      seedData();
-
-      // Salvo subito il DB iniziale su IndexedDB (per non perdere ADMIN al refresh)
+      await seedFromJson();
       saveDbToIndexedDb();
     }
-    
+
     return db;
   } catch (error) {
-    console.error('Errore inizializzazione database:', error);
+    console.error('Database init error:', error);
     throw error;
   }
 }
 
-// Funzione per caricare sql.js
 async function loadSqlJs() {
-  // Carico il modulo sql.js
   const initSqlJs = window.initSqlJs;
   if (!initSqlJs) {
-    // Se non è caricato, lo carico dinamicamente
     const script = document.createElement('script');
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js';
-    script.onload = async () => {
-      window.initSqlJs = window.initSqlJs || initSqlJs;
-    };
     document.head.appendChild(script);
     await new Promise((resolve) => script.onload = resolve);
   }
-  
-  // Inizializzo sql.js con il file WASM
-  const SQL = await initSqlJs({
+
+  return await window.initSqlJs({
     locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
   });
-  
-  return SQL;
 }
 
 // ========================================
-// CREAZIONE TABELLE
+// TABLE CREATION
 // ========================================
 
 function createTables() {
-  // Tabella users
   db.run(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,13 +66,14 @@ function createTables() {
       password_hash TEXT NOT NULL,
       plan_id INTEGER REFERENCES plans(id),
       credits INTEGER DEFAULT 0,
+      email TEXT DEFAULT '',
+      avatar_color TEXT DEFAULT '#00d4aa',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by TEXT NOT NULL,
       status TEXT DEFAULT 'active'
     )
   `);
-  
-  // Tabella plans
+
   db.run(`
     CREATE TABLE IF NOT EXISTS plans (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,15 +85,58 @@ function createTables() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  
-  // Tabella requests
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_code TEXT UNIQUE NOT NULL,
+      user_id TEXT NOT NULL,
+      file_name TEXT,
+      file_link TEXT,
+      description TEXT,
+      color_id INTEGER REFERENCES colors(id),
+      quantity INTEGER DEFAULT 1,
+      priority INTEGER DEFAULT 0,
+      status TEXT DEFAULT 'pending',
+      notes TEXT,
+      admin_notes TEXT,
+      estimated_completion TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS colors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      hex_code TEXT NOT NULL,
+      available BOOLEAN DEFAULT 1,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(name, hex_code)
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS order_tracking (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER REFERENCES orders(id),
+      order_code TEXT,
+      status TEXT NOT NULL,
+      message TEXT,
+      changed_by TEXT NOT NULL,
+      changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Legacy table for backward compat
   db.run(`
     CREATE TABLE IF NOT EXISTS requests (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER REFERENCES users(id),
+      user_id INTEGER,
       file_path TEXT,
       description TEXT,
-      color_id INTEGER REFERENCES colors(id),
+      color_id INTEGER,
       priority INTEGER DEFAULT 0,
       status TEXT DEFAULT 'pending',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -127,44 +145,67 @@ function createTables() {
       notes TEXT
     )
   `);
-  
-  // Tabella colors
-  db.run(`
-    CREATE TABLE IF NOT EXISTS colors (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      hex_code TEXT NOT NULL,
-      available BOOLEAN DEFAULT true,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE(name, hex_code)
-    )
-  `);
-  
-  // Tabella request_history
+
   db.run(`
     CREATE TABLE IF NOT EXISTS request_history (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      request_id INTEGER REFERENCES requests(id),
+      request_id INTEGER,
       status TEXT NOT NULL,
       changed_by TEXT NOT NULL,
       changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       notes TEXT
     )
   `);
-  
-  console.log('Tabelle create');
 }
 
 // ========================================
-// SEED DATI INIZIALI
+// JSON SEED DATA
 // ========================================
 
-function seedData() {
-  // Controllo se esistono già piani
-  const plansCount = db.exec('SELECT COUNT(*) as count FROM plans')[0].values[0][0];
-  
+async function seedFromJson() {
+  try {
+    const [plans, colors, users] = await Promise.all([
+      fetchJson('data/plans.json'),
+      fetchJson('data/colors.json'),
+      fetchJson('data/users.json')
+    ]);
+
+    if (plans && plans.length) {
+      const stmt = db.prepare('INSERT OR IGNORE INTO plans (id, name, credits, monthly_requests, priority_level, support_level) VALUES (?, ?, ?, ?, ?, ?)');
+      plans.forEach(p => { stmt.run([p.id, p.name, p.credits, p.monthly_requests, p.priority_level, p.support_level]); });
+      stmt.free();
+    }
+
+    if (colors && colors.length) {
+      const stmt = db.prepare('INSERT OR IGNORE INTO colors (id, name, hex_code, available) VALUES (?, ?, ?, ?)');
+      colors.forEach(c => { stmt.run([c.id, c.name, c.hex_code, c.available ? 1 : 0]); });
+      stmt.free();
+    }
+
+    if (users && users.length) {
+      const stmt = db.prepare('INSERT OR IGNORE INTO users (id, name, user_id, password_hash, plan_id, credits, email, avatar_color, created_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+      users.forEach(u => { stmt.run([u.id, u.name, u.user_id, u.password_hash, u.plan_id, u.credits, u.email || '', u.avatar_color || '#00d4aa', u.created_by, u.status]); });
+      stmt.free();
+    }
+  } catch (error) {
+    console.warn('JSON seed fallback to hardcoded:', error);
+    seedDataFallback();
+  }
+}
+
+async function fetchJson(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function seedDataFallback() {
+  const plansCount = db.exec('SELECT COUNT(*) FROM plans')[0].values[0][0];
   if (plansCount === 0) {
-    // Inserisco i 5 piani
     const plans = [
       ['Starter', 10, 5, 1, 'email'],
       ['Basic', 25, 10, 2, 'email'],
@@ -172,227 +213,311 @@ function seedData() {
       ['Advanced', 100, 50, 4, 'chat'],
       ['Enterprise', 250, -1, 5, 'priority']
     ];
-    
-    // Preparo lo statement INSERT
     const stmt = db.prepare('INSERT INTO plans (name, credits, monthly_requests, priority_level, support_level) VALUES (?, ?, ?, ?, ?)');
-    
-    // Per ogni piano, lo inserisco
-    plans.forEach((plan) => {
-      stmt.run(plan);
-    });
-    
+    plans.forEach(p => stmt.run(p));
     stmt.free();
-    console.log('Piani inseriti');
   }
-  
-  // Controllo se esistono già colori
-  const colorsCount = db.exec('SELECT COUNT(*) as count FROM colors')[0].values[0][0];
-  
+
+  const colorsCount = db.exec('SELECT COUNT(*) FROM colors')[0].values[0][0];
   if (colorsCount === 0) {
-    // Inserisco i colori PLA di esempio
     const colors = [
-      ['Bianco', '#FFFFFF', true],
-      ['Nero', '#000000', true],
-      ['Rosso', '#FF0000', true],
-      ['Blu', '#0000FF', true],
-      ['Verde', '#00FF00', true],
-      ['Giallo', '#FFFF00', true],
-      ['Arancione', '#FFA500', true],
-      ['Viola', '#800080', true],
-      ['Rosa', '#FFC0CB', true],
-      ['Grigio', '#808080', true]
+      ['Bianco', '#FFFFFF', 1], ['Nero', '#1A1A1A', 1], ['Rosso', '#E53E3E', 1],
+      ['Blu', '#3182CE', 1], ['Verde', '#38A169', 1], ['Giallo', '#ECC94B', 1],
+      ['Arancione', '#ED8936', 1], ['Viola', '#805AD5', 1], ['Rosa', '#ED64A6', 1],
+      ['Grigio', '#A0AEC0', 1]
     ];
-    
-    // Preparo lo statement INSERT
     const stmt = db.prepare('INSERT INTO colors (name, hex_code, available) VALUES (?, ?, ?)');
-    
-    // Per ogni colore, lo inserisco
-    colors.forEach((color) => {
-      stmt.run(color);
-    });
-    
+    colors.forEach(c => stmt.run(c));
     stmt.free();
-    console.log('Colori inseriti');
   }
-  
-  // Controllo se esiste già l'utente admin
-  const adminCount = db.exec('SELECT COUNT(*) as count FROM users WHERE user_id = "ADMIN"')[0].values[0][0];
-  
+
+  const adminCount = db.exec('SELECT COUNT(*) FROM users WHERE user_id = "ADMIN"')[0].values[0][0];
   if (adminCount === 0) {
-    // Hash della password admin (base64 - in produzione usare bcrypt)
-    const adminPasswordHash = btoa('admin123');
-    
-    // Inserisco l'utente admin
     db.run(
       'INSERT INTO users (name, user_id, password_hash, plan_id, credits, created_by, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ['Pedro Admin', 'ADMIN', adminPasswordHash, 5, 250, 'SYSTEM', 'active']
+      ['Pedro Admin', 'ADMIN', btoa('admin123'), 5, 250, 'SYSTEM', 'active']
     );
-    
-    console.log('Utente ADMIN creato (password: admin123)');
   }
 }
 
 // ========================================
-// CRUD USERS
+// ORDER CODE GENERATION
 // ========================================
 
-// Creare un nuovo utente
+function generateOrderCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = 'PS3D-';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+// ========================================
+// CRUD: USERS
+// ========================================
+
 function createUser(name, userId, password, planId, createdBy) {
   try {
-    // Hash semplice della password (in produzione usare bcrypt o simile)
     const passwordHash = btoa(password);
-    
-    // Inserisco l'utente
+    const plan = getPlanById(planId);
+    const credits = plan ? plan.credits : 0;
     db.run(
-      'INSERT INTO users (name, user_id, password_hash, plan_id, created_by) VALUES (?, ?, ?, ?, ?)',
-      [name, userId, passwordHash, planId, createdBy]
+      'INSERT INTO users (name, user_id, password_hash, plan_id, credits, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+      [name, userId, passwordHash, planId, credits, createdBy]
     );
-    
-    // Salvo il DB su IndexedDB
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore creazione utente:', error);
+    console.error('Create user error:', error);
     return false;
   }
 }
 
-// Leggere un utente per user_id
 function getUserByUserId(userId) {
   try {
     const result = db.exec('SELECT * FROM users WHERE user_id = ?', [userId]);
     if (result.length > 0 && result[0].values.length > 0) {
-      const columns = result[0].columns;
-      const values = result[0].values[0];
-      // Converto in oggetto
-      const user = {};
-      columns.forEach((col, i) => {
-        user[col] = values[i];
-      });
-      return user;
+      return rowToObject(result[0]);
     }
     return null;
   } catch (error) {
-    console.error('Errore lettura utente:', error);
+    console.error('Get user error:', error);
     return null;
   }
 }
 
-// Leggere tutti gli utenti
 function getAllUsers() {
   try {
-    const result = db.exec('SELECT * FROM users');
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const user = {};
-        columns.forEach((col, i) => {
-          user[col] = row[i];
-        });
-        return user;
-      });
-    }
-    return [];
+    const result = db.exec('SELECT u.*, p.name as plan_name FROM users u LEFT JOIN plans p ON u.plan_id = p.id ORDER BY u.created_at DESC');
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura utenti:', error);
+    console.error('Get all users error:', error);
     return [];
   }
 }
 
-// Aggiornare un utente
 function updateUser(userId, updates) {
   try {
-    // Costruisco la query UPDATE dinamica
-    const setClause = Object.keys(updates).map((key) => `${key} = ?`).join(', ');
-    const values = Object.values(updates);
-    values.push(userId);
-    
+    const setClause = Object.keys(updates).map(key => `${key} = ?`).join(', ');
+    const values = [...Object.values(updates), userId];
     db.run(`UPDATE users SET ${setClause} WHERE user_id = ?`, values);
-    
-    // Salvo il DB su IndexedDB
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore aggiornamento utente:', error);
+    console.error('Update user error:', error);
     return false;
   }
 }
 
-// Disabilitare un utente
 function disableUser(userId) {
   return updateUser(userId, { status: 'disabled' });
 }
 
-// Reset password utente
-function resetUserPassword(userId, newPassword) {
-  const passwordHash = btoa(newPassword);
-  return updateUser(userId, { password_hash: passwordHash });
+function enableUser(userId) {
+  return updateUser(userId, { status: 'active' });
 }
 
-// ========================================
-// CRUD REQUESTS
-// ========================================
+function resetUserPassword(userId, newPassword) {
+  return updateUser(userId, { password_hash: btoa(newPassword) });
+}
 
-// Creare una nuova richiesta
-function createRequest(userId, filePath, description, colorId) {
+function deleteUser(userId) {
   try {
-    // Ottengo i crediti dell'utente per calcolare la priorità
-    const user = getUserByUserId(userId);
-    const priority = user ? user.credits : 0;
-    
-    // Inserisco la richiesta
-    db.run(
-      'INSERT INTO requests (user_id, file_path, description, color_id, priority) VALUES (?, ?, ?, ?, ?)',
-      [userId, filePath, description, colorId, priority]
-    );
-    
-    // Salvo il DB su IndexedDB
+    if (userId === 'ADMIN') return false;
+    db.run('DELETE FROM users WHERE user_id = ?', [userId]);
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore creazione richiesta:', error);
+    console.error('Delete user error:', error);
     return false;
   }
 }
 
-// Leggere tutte le richieste
+// ========================================
+// CRUD: ORDERS
+// ========================================
+
+function createOrder(userId, fileName, fileLink, description, colorId, quantity) {
+  try {
+    const user = getUserByUserId(userId);
+    const priority = user ? user.credits : 0;
+    const orderCode = generateOrderCode();
+
+    db.run(
+      `INSERT INTO orders (order_code, user_id, file_name, file_link, description, color_id, quantity, priority, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+      [orderCode, userId, fileName, fileLink, description, colorId, quantity || 1, priority]
+    );
+
+    db.run(
+      `INSERT INTO order_tracking (order_id, order_code, status, message, changed_by)
+       VALUES (last_insert_rowid(), ?, 'pending', 'Ordine creato', ?)`,
+      [orderCode, userId]
+    );
+
+    // Legacy compat
+    db.run(
+      'INSERT INTO requests (user_id, file_path, description, color_id, priority, status) VALUES (?, ?, ?, ?, ?, ?)',
+      [user ? user.id : 0, fileName, description, colorId, priority, 'pending']
+    );
+
+    saveDbToIndexedDb();
+    return orderCode;
+  } catch (error) {
+    console.error('Create order error:', error);
+    return null;
+  }
+}
+
+function getOrderByCode(orderCode) {
+  try {
+    const result = db.exec(`
+      SELECT o.*, c.name as color_name, c.hex_code as color_hex,
+             u.name as user_name, p.name as plan_name
+      FROM orders o
+      LEFT JOIN colors c ON o.color_id = c.id
+      LEFT JOIN users u ON o.user_id = u.user_id
+      LEFT JOIN plans p ON u.plan_id = p.id
+      WHERE o.order_code = ?
+    `, [orderCode]);
+    return result.length > 0 && result[0].values.length > 0 ? rowToObject(result[0]) : null;
+  } catch (error) {
+    console.error('Get order error:', error);
+    return null;
+  }
+}
+
+function getOrdersByUserId(userId) {
+  try {
+    const result = db.exec(`
+      SELECT o.*, c.name as color_name, c.hex_code as color_hex
+      FROM orders o
+      LEFT JOIN colors c ON o.color_id = c.id
+      WHERE o.user_id = ?
+      ORDER BY o.created_at DESC
+    `, [userId]);
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
+  } catch (error) {
+    console.error('Get user orders error:', error);
+    return [];
+  }
+}
+
+function getAllOrders() {
+  try {
+    const result = db.exec(`
+      SELECT o.*, u.name as user_name, u.user_id as user_user_id,
+             p.name as plan_name, c.name as color_name, c.hex_code as color_hex
+      FROM orders o
+      LEFT JOIN users u ON o.user_id = u.user_id
+      LEFT JOIN plans p ON u.plan_id = p.id
+      LEFT JOIN colors c ON o.color_id = c.id
+      ORDER BY o.created_at DESC
+    `);
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
+  } catch (error) {
+    console.error('Get all orders error:', error);
+    return [];
+  }
+}
+
+function updateOrderStatus(orderId, newStatus, message, changedBy) {
+  try {
+    const order = db.exec('SELECT order_code FROM orders WHERE id = ?', [orderId]);
+    const orderCode = order.length > 0 ? order[0].values[0][0] : '';
+
+    db.run(
+      'UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [newStatus, orderId]
+    );
+
+    db.run(
+      'INSERT INTO order_tracking (order_id, order_code, status, message, changed_by) VALUES (?, ?, ?, ?, ?)',
+      [orderId, orderCode, newStatus, message || '', changedBy]
+    );
+
+    saveDbToIndexedDb();
+    return true;
+  } catch (error) {
+    console.error('Update order status error:', error);
+    return false;
+  }
+}
+
+function updateOrderNotes(orderId, adminNotes) {
+  try {
+    db.run('UPDATE orders SET admin_notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [adminNotes, orderId]);
+    saveDbToIndexedDb();
+    return true;
+  } catch (error) {
+    console.error('Update order notes error:', error);
+    return false;
+  }
+}
+
+// ========================================
+// ORDER TRACKING
+// ========================================
+
+function getOrderTracking(orderCode) {
+  try {
+    const result = db.exec(`
+      SELECT * FROM order_tracking
+      WHERE order_code = ?
+      ORDER BY changed_at ASC
+    `, [orderCode]);
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
+  } catch (error) {
+    console.error('Get order tracking error:', error);
+    return [];
+  }
+}
+
+function getTrackingByOrderId(orderId) {
+  try {
+    const result = db.exec(`
+      SELECT * FROM order_tracking
+      WHERE order_id = ?
+      ORDER BY changed_at ASC
+    `, [orderId]);
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
+  } catch (error) {
+    console.error('Get tracking error:', error);
+    return [];
+  }
+}
+
+// ========================================
+// LEGACY REQUESTS (backward compat)
+// ========================================
+
+function createRequest(userId, filePath, description, colorId) {
+  return createOrder(userId, filePath, '', description, colorId, 1);
+}
+
 function getAllRequests() {
   try {
     const result = db.exec(`
-      SELECT r.*, u.name as user_name, u.user_id as user_user_id, p.name as plan_name, c.name as color_name, c.hex_code as color_hex
+      SELECT r.*, u.name as user_name, u.user_id as user_user_id,
+             p.name as plan_name, c.name as color_name, c.hex_code as color_hex
       FROM requests r
       LEFT JOIN users u ON r.user_id = u.id
       LEFT JOIN plans p ON u.plan_id = p.id
       LEFT JOIN colors c ON r.color_id = c.id
       ORDER BY r.created_at DESC
     `);
-    
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const request = {};
-        columns.forEach((col, i) => {
-          request[col] = row[i];
-        });
-        return request;
-      });
-    }
-    return [];
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura richieste:', error);
+    console.error('Get all requests error:', error);
     return [];
   }
 }
 
-// Leggere le richieste di un utente
 function getRequestsByUserId(userId) {
   try {
     const user = getUserByUserId(userId);
     if (!user) return [];
-    
     const result = db.exec(`
       SELECT r.*, c.name as color_name, c.hex_code as color_hex
       FROM requests r
@@ -400,228 +525,183 @@ function getRequestsByUserId(userId) {
       WHERE r.user_id = ?
       ORDER BY r.created_at DESC
     `, [user.id]);
-    
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const request = {};
-        columns.forEach((col, i) => {
-          request[col] = row[i];
-        });
-        return request;
-      });
-    }
-    return [];
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura richieste utente:', error);
+    console.error('Get user requests error:', error);
     return [];
   }
 }
 
-// Aggiornare stato richiesta
 function updateRequestStatus(requestId, newStatus, notes, changedBy) {
   try {
-    // Aggiorno lo stato della richiesta
-    db.run(
-      'UPDATE requests SET status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      [newStatus, notes, requestId]
-    );
-    
-    // Aggiungo entry nella history
-    db.run(
-      'INSERT INTO request_history (request_id, status, changed_by, notes) VALUES (?, ?, ?, ?)',
-      [requestId, newStatus, changedBy, notes]
-    );
-    
-    // Salvo il DB su IndexedDB
+    db.run('UPDATE requests SET status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [newStatus, notes, requestId]);
+    db.run('INSERT INTO request_history (request_id, status, changed_by, notes) VALUES (?, ?, ?, ?)', [requestId, newStatus, changedBy, notes]);
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore aggiornamento stato richiesta:', error);
+    console.error('Update request status error:', error);
     return false;
   }
 }
 
 // ========================================
-// CRUD COLORS
+// CRUD: COLORS
 // ========================================
 
-// Leggere tutti i colori
 function getAllColors() {
   try {
     const result = db.exec('SELECT * FROM colors ORDER BY name');
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const color = {};
-        columns.forEach((col, i) => {
-          color[col] = row[i];
-        });
-        return color;
-      });
-    }
-    return [];
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura colori:', error);
+    console.error('Get colors error:', error);
     return [];
   }
 }
 
-// Leggere solo colori disponibili
 function getAvailableColors() {
   try {
-    const result = db.exec('SELECT * FROM colors WHERE available = true ORDER BY name');
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const color = {};
-        columns.forEach((col, i) => {
-          color[col] = row[i];
-        });
-        return color;
-      });
-    }
-    return [];
+    const result = db.exec('SELECT * FROM colors WHERE available = 1 ORDER BY name');
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura colori disponibili:', error);
+    console.error('Get available colors error:', error);
     return [];
   }
 }
 
-// Aggiungere un colore
 function addColor(name, hexCode) {
   try {
     db.run('INSERT INTO colors (name, hex_code) VALUES (?, ?)', [name, hexCode]);
-    
-    // Salvo il DB su IndexedDB
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore aggiunta colore:', error);
+    console.error('Add color error:', error);
     return false;
   }
 }
 
-// Toggle disponibilità colore
 function toggleColorAvailability(colorId) {
   try {
-    db.run('UPDATE colors SET available = NOT available WHERE id = ?', [colorId]);
-    
-    // Salvo il DB su IndexedDB
+    db.run('UPDATE colors SET available = CASE WHEN available = 1 THEN 0 ELSE 1 END WHERE id = ?', [colorId]);
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore toggle disponibilità colore:', error);
+    console.error('Toggle color error:', error);
     return false;
   }
 }
 
-// Eliminare un colore
 function deleteColor(colorId) {
   try {
-    // Verifico se ci sono richieste attive con questo colore
-    const result = db.exec('SELECT COUNT(*) as count FROM requests WHERE color_id = ? AND status IN ("pending", "in_progress")', [colorId]);
-    const count = result[0].values[0][0];
-    
-    if (count > 0) {
-      console.error('Impossibile eliminare colore: ci sono richieste attive');
-      return false;
-    }
-    
+    const result = db.exec('SELECT COUNT(*) FROM orders WHERE color_id = ? AND status IN ("pending", "in_progress", "confirmed")', [colorId]);
+    if (result[0].values[0][0] > 0) return false;
     db.run('DELETE FROM colors WHERE id = ?', [colorId]);
-    
-    // Salvo il DB su IndexedDB
     saveDbToIndexedDb();
-    
     return true;
   } catch (error) {
-    console.error('Errore eliminazione colore:', error);
+    console.error('Delete color error:', error);
     return false;
   }
 }
 
 // ========================================
-// CRUD PLANS
+// CRUD: PLANS
 // ========================================
 
-// Leggere tutti i piani
 function getAllPlans() {
   try {
     const result = db.exec('SELECT * FROM plans ORDER BY priority_level');
-    if (result.length > 0) {
-      const columns = result[0].columns;
-      return result[0].values.map((row) => {
-        const plan = {};
-        columns.forEach((col, i) => {
-          plan[col] = row[i];
-        });
-        return plan;
-      });
-    }
-    return [];
+    return result.length > 0 ? rowsToObjects(result[0]) : [];
   } catch (error) {
-    console.error('Errore lettura piani:', error);
+    console.error('Get plans error:', error);
     return [];
   }
 }
 
-// ========================================
-// METRICHE
-// ========================================
-
-// Ottenere metriche per dashboard admin
-function getDashboardMetrics() {
+function getPlanById(planId) {
   try {
-    const pending = db.exec('SELECT COUNT(*) as count FROM requests WHERE status = "pending"')[0].values[0][0];
-    const inProgress = db.exec('SELECT COUNT(*) as count FROM requests WHERE status = "in_progress"')[0].values[0][0];
-    const ready = db.exec('SELECT COUNT(*) as count FROM requests WHERE status = "ready"')[0].values[0][0];
-    const users = db.exec('SELECT COUNT(*) as count FROM users WHERE status = "active"')[0].values[0][0];
-    
-    return {
-      pending,
-      inProgress,
-      ready,
-      users
-    };
+    const result = db.exec('SELECT * FROM plans WHERE id = ?', [planId]);
+    return result.length > 0 && result[0].values.length > 0 ? rowToObject(result[0]) : null;
   } catch (error) {
-    console.error('Errore lettura metriche:', error);
-    return { pending: 0, inProgress: 0, ready: 0, users: 0 };
-  }
-}
-
-// ========================================
-// EXPORT DATABASE
-// ========================================
-
-// Esportare il database come array buffer
-function exportDatabase() {
-  try {
-    // Esporto il database come array binario
-    const data = db.export();
-    return data;
-  } catch (error) {
-    console.error('Errore export database:', error);
     return null;
   }
 }
 
-// Importare un database da array buffer
+// ========================================
+// METRICS
+// ========================================
+
+function getDashboardMetrics() {
+  try {
+    const pending = db.exec('SELECT COUNT(*) FROM orders WHERE status = "pending"')[0].values[0][0];
+    const confirmed = db.exec('SELECT COUNT(*) FROM orders WHERE status = "confirmed"')[0].values[0][0];
+    const inProgress = db.exec('SELECT COUNT(*) FROM orders WHERE status = "in_progress"')[0].values[0][0];
+    const ready = db.exec('SELECT COUNT(*) FROM orders WHERE status = "ready"')[0].values[0][0];
+    const completed = db.exec('SELECT COUNT(*) FROM orders WHERE status = "completed"')[0].values[0][0];
+    const users = db.exec('SELECT COUNT(*) FROM users WHERE status = "active"')[0].values[0][0];
+    const totalOrders = db.exec('SELECT COUNT(*) FROM orders')[0].values[0][0];
+
+    return { pending, confirmed, inProgress, ready, completed, users, totalOrders };
+  } catch (error) {
+    console.error('Metrics error:', error);
+    return { pending: 0, confirmed: 0, inProgress: 0, ready: 0, completed: 0, users: 0, totalOrders: 0 };
+  }
+}
+
+// ========================================
+// EXPORT / IMPORT
+// ========================================
+
+function exportDatabase() {
+  try {
+    return db.export();
+  } catch (error) {
+    console.error('Export error:', error);
+    return null;
+  }
+}
+
 function importDatabase(data) {
   try {
-    // Creo un nuovo database dai dati importati
     db = new SQL.Database(data);
     window.db = db;
-    
-    // Salvo su IndexedDB
     saveDbToIndexedDb();
-    
-    console.log('Database importato con successo');
     return true;
   } catch (error) {
-    console.error('Errore import database:', error);
+    console.error('Import error:', error);
     return false;
   }
+}
+
+function exportToJson() {
+  try {
+    const data = {
+      users: getAllUsers(),
+      orders: getAllOrders(),
+      plans: getAllPlans(),
+      colors: getAllColors(),
+      exported_at: new Date().toISOString()
+    };
+    return JSON.stringify(data, null, 2);
+  } catch (error) {
+    console.error('JSON export error:', error);
+    return null;
+  }
+}
+
+// ========================================
+// HELPERS
+// ========================================
+
+function rowToObject(resultSet) {
+  const obj = {};
+  resultSet.columns.forEach((col, i) => { obj[col] = resultSet.values[0][i]; });
+  return obj;
+}
+
+function rowsToObjects(resultSet) {
+  return resultSet.values.map(row => {
+    const obj = {};
+    resultSet.columns.forEach((col, i) => { obj[col] = row[i]; });
+    return obj;
+  });
 }

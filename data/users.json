@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "name": "Pedro Admin",
+    "user_id": "ADMIN",
+    "password_hash": "YWRtaW4xMjM=",
+    "plan_id": 5,
+    "credits": 250,
+    "created_by": "SYSTEM",
+    "status": "active",
+    "email": "",
+    "avatar_color": "#00d4aa"
+  }
+]

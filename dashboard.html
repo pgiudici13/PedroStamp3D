@@ -1,155 +1,136 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!-- Imposto la codifica dei caratteri -->
   <meta charset="UTF-8">
-  <!-- Imposto la viewport per il responsive -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Titolo della pagina -->
-  <title>Dashboard - PedroStamp3D</title>
-  
-  <!-- Carico Google Fonts -->
+  <title>PedroStamp3D - Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
-  
-  <!-- Carico Tailwind CSS via CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Carico sql.js via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-  
-  <!-- Carico Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Collego il file CSS principale -->
   <link rel="stylesheet" href="css/main.css">
-  <!-- Collego il file CSS dei componenti -->
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
 </head>
-<body class="bg-[#0a0a0a] text-white min-h-screen bg-gradient-mesh">
+<body class="bg-[#060609] text-white noise-overlay min-h-screen">
+
   <!-- Header -->
-  <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
-    <div class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
-      <!-- Logo -->
-      <a href="index.html" class="text-2xl font-serif text-gradient" style="font-family: 'Playfair Display', serif;">PedroStamp3D</a>
-      <!-- Navigazione -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06]" style="background: rgba(6,6,9,0.85); backdrop-filter: blur(20px);">
+    <div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold tracking-tight" style="font-family: 'Playfair Display', serif;">
+        <span class="text-gradient">Pedro</span><span class="text-white">Stamp3D</span>
+      </a>
       <nav class="flex items-center gap-4">
-        <span id="user-name" class="text-[#a0a0a0]"></span>
-        <button id="logout-btn" class="px-4 py-2 glass glass-hover text-white rounded-xl border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all">Logout</button>
+        <a href="tracking.html" class="text-sm text-[#8b8b9e] hover:text-white transition-colors hidden md:block">Traccia Ordine</a>
+        <div class="flex items-center gap-3">
+          <div id="user-avatar" class="avatar text-sm">-</div>
+          <span id="user-name-header" class="text-sm text-[#8b8b9e] hidden md:inline"></span>
+        </div>
+        <button id="logout-btn" class="btn-ghost text-sm">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Esci</span>
+        </button>
       </nav>
     </div>
   </header>
 
-  <!-- Contenuto principale -->
-  <main class="pt-20 pb-12 px-8">
-    <div class="max-w-[1200px] mx-auto">
-      <!-- Titolo della dashboard -->
-      <div class="mb-8">
-        <h1 class="text-4xl font-serif text-gradient mb-2" style="font-family: 'Playfair Display', serif;">Dashboard</h1>
-        <p class="text-[#a0a0a0]">Gestisci le tue richieste di stampa 3D</p>
-      </div>
+  <div class="absolute inset-0 bg-gradient-mesh"></div>
 
-      <!-- Info utente - Glassmorphism Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-        <div class="card">
-          <div class="text-[#a0a0a0] text-sm mb-2">Piano</div>
-          <div id="user-plan" class="text-2xl font-semibold text-white">-</div>
-        </div>
-        <div class="card">
-          <div class="text-[#a0a0a0] text-sm mb-2">Crediti</div>
-          <div id="user-credits" class="text-2xl font-semibold text-gradient">-</div>
-        </div>
-        <div class="card">
-          <div class="text-[#a0a0a0] text-sm mb-2">Richieste Mensili</div>
-          <div id="user-monthly-requests" class="text-2xl font-semibold text-white">-</div>
-        </div>
-      </div>
+  <main class="relative z-10 pt-24 pb-16 max-w-[900px] mx-auto px-6">
+    <!-- Greeting -->
+    <div class="mb-8 animate-fade-in-up">
+      <h1 class="text-2xl font-bold text-white mb-1">Ciao, <span id="user-greeting">Utente</span></h1>
+      <p class="text-sm text-[#55556a]">Gestisci le tue richieste di stampa 3D</p>
+    </div>
 
-      <!-- Form nuova richiesta - Glassmorphism -->
-      <div class="card p-8 mb-12">
-        <h2 class="text-xl font-semibold text-white mb-6">Nuova Richiesta di Stampa</h2>
-        <form id="request-form" class="space-y-6">
-          <!-- Nome file STL -->
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 animate-fade-in-up-delay-1">
+      <div class="card-stat p-4">
+        <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium mb-2">Piano</div>
+        <div id="stat-plan" class="text-lg font-bold text-white">-</div>
+      </div>
+      <div class="card-stat p-4">
+        <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium mb-2">Crediti</div>
+        <div id="stat-credits" class="text-lg font-bold text-gradient">0</div>
+      </div>
+      <div class="card-stat p-4">
+        <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium mb-2">Richieste/Mese</div>
+        <div id="stat-monthly" class="text-lg font-bold text-white">0</div>
+      </div>
+      <div class="card-stat p-4">
+        <div class="text-xs text-[#55556a] uppercase tracking-wider font-medium mb-2">Ordini Totali</div>
+        <div id="stat-total" class="text-lg font-bold text-white">0</div>
+      </div>
+    </div>
+
+    <!-- New Order Form -->
+    <div class="card p-5 mb-8 animate-fade-in-up-delay-2">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-[#00d4aa]/10 flex items-center justify-center">
+          <i data-lucide="plus" class="w-4 h-4 text-[#00d4aa]"></i>
+        </div>
+        <h2 class="text-sm font-semibold text-white">Nuova Richiesta</h2>
+      </div>
+      <form id="order-form" class="space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label for="file-name" class="block text-sm font-medium text-[#a0a0a0] mb-2">Nome File STL</label>
-            <input 
-              type="text" 
-              id="file-name" 
-              name="file-name" 
-              required
-              class="input-base w-full"
-              placeholder="es. modello_portachiavi.stl"
-            >
-            <p class="text-[#666666] text-xs mt-2">Invia il file STL su Discord/WhatsApp e scrivi qui lo stesso nome file</p>
+            <label class="form-label">Nome File</label>
+            <input type="text" id="file-name" class="input-base" placeholder="es. portachiavi.stl">
           </div>
-          
-          <!-- Link file (opzionale) -->
           <div>
-            <label for="file-link" class="block text-sm font-medium text-[#a0a0a0] mb-2">Link File (Opzionale)</label>
-            <input 
-              type="url" 
-              id="file-link" 
-              name="file-link"
-              class="input-base w-full"
-              placeholder="https://drive.google.com/..."
-            >
+            <label class="form-label">Link File (opzionale)</label>
+            <input type="url" id="file-link" class="input-base" placeholder="https://...">
           </div>
-          
-          <!-- Descrizione -->
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label for="description" class="block text-sm font-medium text-[#a0a0a0] mb-2">Descrizione</label>
-            <textarea 
-              id="description" 
-              name="description" 
-              rows="3"
-              required
-              class="textarea-base w-full"
-              placeholder="Descrivi l'oggetto che vuoi stampare..."
-            ></textarea>
-          </div>
-          
-          <!-- Selezione colore -->
-          <div>
-            <label for="color" class="block text-sm font-medium text-[#a0a0a0] mb-2">Colore PLA</label>
-            <select 
-              id="color" 
-              name="color" 
-              required
-              class="select-base w-full"
-            >
-              <option value="">Seleziona un colore</option>
-              <!-- Opzioni popolate dinamicamente -->
+            <label class="form-label">Colore</label>
+            <select id="color-select" required class="select-base">
+              <option value="">Seleziona colore</option>
             </select>
           </div>
-          
-          <!-- Pulsante invio -->
-          <button 
-            type="submit" 
-            class="w-full py-3 bg-[#00d4aa] text-black font-semibold rounded-xl hover:bg-[#00c49a] hover:scale-105 transition-all shadow-lg shadow-[#00d4aa]/20 btn-ripple pulse"
-          >
-            Invia Richiesta
-          </button>
-        </form>
-      </div>
+          <div>
+            <label class="form-label">Quantità</label>
+            <input type="number" id="quantity" class="input-base" value="1" min="1" max="10">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Descrizione</label>
+          <textarea id="description" class="textarea-base" rows="2" placeholder="Descrivi il tuo oggetto..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full md:w-auto px-8 py-2.5 text-sm">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          Invia Richiesta
+        </button>
+      </form>
+    </div>
 
-      <!-- Lista richieste - Glassmorphism -->
-      <div class="card p-8">
-        <h2 class="text-xl font-semibold text-white mb-6">Le Tue Richieste</h2>
-        <div id="requests-list" class="space-y-4">
-          <!-- Richieste popolate dinamicamente -->
-          <div class="text-center text-[#666666] py-8">Caricamento richieste...</div>
+    <!-- Orders List -->
+    <div class="animate-fade-in-up-delay-3">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+          <i data-lucide="list" class="w-4 h-4 text-[#00d4aa]"></i>
+          I Tuoi Ordini
+        </h2>
+        <span id="orders-count" class="text-xs text-[#55556a]">0 ordini</span>
+      </div>
+      <div id="orders-list" class="space-y-3">
+        <div class="empty-state">
+          <i data-lucide="inbox" class="w-10 h-10 text-[#3a3a4f] mx-auto mb-3"></i>
+          <p class="text-sm text-[#55556a]">Nessun ordine ancora. Invia la tua prima richiesta!</p>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Script della dashboard -->
-  <script src="js/auth.js"></script>
+  <!-- Toast container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
   <script src="js/db.js"></script>
   <script src="js/storage.js"></script>
-  <!-- Script effetti premium -->
-  <script src="js/effects.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/pages/page-dashboard.js"></script>
 </body>
 </html>

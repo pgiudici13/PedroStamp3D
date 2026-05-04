@@ -1,432 +1,347 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!-- Imposto la codifica dei caratteri -->
   <meta charset="UTF-8">
-  <!-- Imposto la viewport per il responsive -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Titolo della pagina -->
-  <title>Admin Dashboard - PedroStamp3D</title>
-  
-  <!-- Carico Google Fonts -->
+  <title>PedroStamp3D - Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
-  
-  <!-- Carico Tailwind CSS via CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Carico sql.js via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-  
-  <!-- Carico Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Carico Chart.js per i grafici -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
-  <!-- Collego il file CSS principale -->
   <link rel="stylesheet" href="css/main.css">
-  <!-- Collego il file CSS dei componenti -->
   <link rel="stylesheet" href="css/components.css">
-  <!-- Collego il file CSS admin con effetti luce premium -->
+  <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
-<body class="bg-[#0a0a0a] text-white min-h-screen flex bg-gradient-mesh">
+<body class="bg-[#060609] text-white noise-overlay min-h-screen">
+
+  <!-- Mobile Menu Button -->
+  <button id="mobile-menu-btn" class="mobile-menu-btn">
+    <i data-lucide="menu" class="w-5 h-5"></i>
+  </button>
+
+  <!-- Sidebar Overlay -->
+  <div id="sidebar-overlay" class="admin-sidebar-overlay"></div>
+
   <!-- Sidebar -->
-  <aside class="w-[280px] admin-sidebar flex flex-col fixed left-0 top-0 bottom-0 z-50 hidden md:flex glass-strong border-r border-white/5">
-    <!-- Logo -->
-    <div class="p-6 border-b border-white/5">
-      <h1 class="text-xl font-serif text-gradient text-glow" style="font-family: 'Playfair Display', serif;">PedroStamp3D Admin</h1>
+  <aside id="admin-sidebar" class="admin-sidebar">
+    <div class="p-5 border-b border-white/[0.06]">
+      <a href="index.html" class="text-lg font-bold tracking-tight" style="font-family: 'Playfair Display', serif;">
+        <span class="text-gradient">Pedro</span><span class="text-white">Stamp3D</span>
+      </a>
+      <div class="text-[10px] text-[#3a3a4f] mt-0.5 uppercase tracking-wider">Admin Panel</div>
     </div>
-    
-    <!-- Navigazione -->
-    <nav class="flex-1 p-4 space-y-2">
-      <a href="#" class="admin-nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-[#00d4aa] bg-white/5" data-view="dashboard">
-        <i data-lucide="home" class="w-5 h-5"></i>
-        Dashboard
-      </a>
-      <a href="#" class="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#666666] hover:text-[#a0a0a0] hover:bg-white/5 transition-all" data-view="requests">
-        <i data-lucide="file-text" class="w-5 h-5"></i>
-        Richieste
-      </a>
-      <a href="#" class="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#666666] hover:text-[#a0a0a0] hover:bg-white/5 transition-all" data-view="users">
-        <i data-lucide="users" class="w-5 h-5"></i>
-        Utenti
-      </a>
-      <a href="#" class="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#666666] hover:text-[#a0a0a0] hover:bg-white/5 transition-all" data-view="colors">
-        <i data-lucide="palette" class="w-5 h-5"></i>
-        Colori PLA
-      </a>
-      <a href="#" class="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#666666] hover:text-[#a0a0a0] hover:bg-white/5 transition-all" data-view="plans">
-        <i data-lucide="layers" class="w-5 h-5"></i>
-        Piani
-      </a>
-      <a href="#" class="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#666666] hover:text-[#a0a0a0] hover:bg-white/5 transition-all" data-view="settings">
-        <i data-lucide="settings" class="w-5 h-5"></i>
-        Impostazioni
-      </a>
-    </nav>
-    
-    <!-- User profile -->
-    <div class="p-4 border-t border-white/5">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/10">
-          <i data-lucide="user" class="w-5 h-5 text-[#00d4aa]"></i>
-        </div>
-        <div>
-          <div class="text-white font-medium">Pedro</div>
-          <div class="text-[#666666] text-sm">Admin</div>
-        </div>
+
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <div class="sidebar-section-label">Generale</div>
+      <div class="admin-nav-item active" data-view="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Dashboard</span>
       </div>
-      <button id="admin-logout-btn" class="w-full mt-4 py-2 glass glass-hover text-white rounded-lg border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all text-sm">
-        Logout
+      <div class="admin-nav-item" data-view="orders">
+        <i data-lucide="package"></i>
+        <span>Ordini</span>
+      </div>
+
+      <div class="sidebar-section-label">Gestione</div>
+      <div class="admin-nav-item" data-view="users">
+        <i data-lucide="users"></i>
+        <span>Utenti</span>
+      </div>
+      <div class="admin-nav-item" data-view="colors">
+        <i data-lucide="palette"></i>
+        <span>Colori</span>
+      </div>
+      <div class="admin-nav-item" data-view="plans">
+        <i data-lucide="layers"></i>
+        <span>Piani</span>
+      </div>
+
+      <div class="sidebar-section-label">Sistema</div>
+      <div class="admin-nav-item" data-view="settings">
+        <i data-lucide="settings"></i>
+        <span>Impostazioni</span>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-white/[0.06]">
+      <button id="admin-logout-btn" class="admin-nav-item w-full text-left text-red-400 hover:text-red-300">
+        <i data-lucide="log-out"></i>
+        <span>Logout</span>
       </button>
     </div>
   </aside>
 
-  <!-- Mobile menu button -->
-  <button id="mobile-menu-btn" class="md:hidden fixed top-4 left-4 z-50 p-2 glass border border-white/10 rounded-xl shadow-lg">
-    <i data-lucide="menu" class="w-6 h-6"></i>
-  </button>
-
-  <!-- Contenuto principale -->
-  <main class="flex-1 ml-0 md:ml-[280px] p-8 relative overflow-hidden overflow-x-hidden">
-    <!-- Glow orbs decorativi -->
-    <div class="glow-orb glow-orb-1"></div>
-    <div class="glow-orb glow-orb-2"></div>
-    <div class="glow-orb glow-orb-3"></div>
-    
-    <!-- View: Dashboard -->
+  <!-- Main Content -->
+  <main id="admin-main" class="admin-main">
+    <!-- Dashboard View -->
     <div id="view-dashboard" class="view-content">
-      <div class="mb-8">
-        <h1 class="text-3xl font-semibold text-white mb-2">Dashboard</h1>
-        <p class="text-[#a0a0a0]">Panoramica delle attività di stampa</p>
+      <div class="admin-page-header">
+        <h1>Dashboard</h1>
+        <p>Panoramica degli ordini e degli utenti</p>
       </div>
 
-      <!-- Card metriche - Glassmorphism Premium -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="card p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="text-[#a0a0a0] text-sm uppercase tracking-wider">In Attesa</div>
-            <div class="admin-metric-icon">
-              <i data-lucide="clock" class="w-6 h-6 text-[#f59e0b]"></i>
-            </div>
-          </div>
-          <div id="metric-pending" class="text-4xl font-bold text-gradient">0</div>
-        </div>
-        <div class="card p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="text-[#a0a0a0] text-sm uppercase tracking-wider">In Lavorazione</div>
-            <div class="admin-metric-icon">
-              <i data-lucide="settings" class="w-6 h-6 text-[#00a8ff]"></i>
-            </div>
-          </div>
-          <div id="metric-in-progress" class="text-4xl font-bold text-gradient">0</div>
-        </div>
-        <div class="card p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="text-[#a0a0a0] text-sm uppercase tracking-wider">Pronte</div>
-            <div class="admin-metric-icon">
-              <i data-lucide="check" class="w-6 h-6 text-[#22c55e]"></i>
-            </div>
-          </div>
-          <div id="metric-ready" class="text-4xl font-bold text-gradient">0</div>
-        </div>
-        <div class="card p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="text-[#a0a0a0] text-sm uppercase tracking-wider">Utenti Attivi</div>
-            <div class="admin-metric-icon">
-              <i data-lucide="users" class="w-6 h-6 text-[#00d4aa]"></i>
-            </div>
-          </div>
-          <div id="metric-users" class="text-4xl font-bold text-gradient">0</div>
-        </div>
-      </div>
+      <div class="metric-grid" id="metrics-grid"></div>
 
-      <!-- Grafico - Glassmorphism Premium -->
-      <div class="card p-6 mb-8">
-        <h2 class="text-lg font-semibold text-white mb-4">Richieste per Giorno</h2>
-        <div class="relative h-[300px]">
-          <canvas id="requests-chart"></canvas>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div class="admin-table-wrapper">
+          <div class="admin-table-header">
+            <h2>Andamento Ordini</h2>
+          </div>
+          <div class="p-4" style="height: 220px;">
+            <canvas id="orders-chart"></canvas>
+          </div>
         </div>
-      </div>
-
-      <!-- Tabella ultime richieste - Glassmorphism Premium -->
-      <div class="card p-6">
-        <h2 class="text-lg font-semibold text-white mb-4">Ultime Richieste</h2>
-        <div class="overflow-x-auto">
-          <table class="table-base">
-            <thead>
-              <tr class="admin-table-header">
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">ID</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Utente</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Piano</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Priorità</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Stato</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Data</th>
-              </tr>
-            </thead>
-            <tbody id="recent-requests-body">
-              <!-- Le righe verranno popolate via JS -->
-            </tbody>
-          </table>
+        <div class="admin-table-wrapper">
+          <div class="admin-table-header">
+            <h2>Ordini Recenti</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table-base">
+              <thead>
+                <tr>
+                  <th>Codice</th>
+                  <th>Utente</th>
+                  <th>Stato</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-table"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- View: Richieste -->
-    <div id="view-requests" class="view-content hidden">
-      <div class="mb-8 flex items-center justify-between">
+    <!-- Orders View -->
+    <div id="view-orders" class="view-content hidden">
+      <div class="admin-page-header flex items-start justify-between">
         <div>
-          <h1 class="text-3xl font-semibold text-white mb-2">Gestione Richieste</h1>
-          <p class="text-[#a0a0a0]">Visualizza e gestisci tutte le richieste</p>
-        </div>
-        <button id="export-db-btn" class="glass glass-hover px-4 py-2 text-white rounded-xl border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all">
-          Esporta DB
-        </button>
-      </div>
-
-      <!-- Filtri - Glassmorphism Premium -->
-      <div class="card p-6 mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Stato</label>
-            <select id="filter-status" class="select-base w-full">
-              <option value="">Tutti</option>
-              <option value="pending">In attesa</option>
-              <option value="in_progress">In lavorazione</option>
-              <option value="ready">Pronta</option>
-              <option value="completed">Completata</option>
-              <option value="cancelled">Cancellata</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Piano</label>
-            <select id="filter-plan" class="select-base w-full">
-              <option value="">Tutti</option>
-              <option value="Starter">Starter</option>
-              <option value="Basic">Basic</option>
-              <option value="Pro">Pro</option>
-              <option value="Advanced">Advanced</option>
-              <option value="Enterprise">Enterprise</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Cerca</label>
-            <input type="text" id="search-requests" placeholder="Cerca per nome o ID..." class="input-base w-full">
-          </div>
+          <h1>Ordini</h1>
+          <p>Gestisci tutte le richieste di stampa</p>
         </div>
       </div>
-
-      <!-- Tabella richieste - Glassmorphism Premium -->
-      <div class="card p-6">
+      <div class="filter-bar">
+        <input type="text" id="order-search" class="input-base" placeholder="Cerca per codice o utente...">
+        <select id="order-status-filter" class="select-base">
+          <option value="">Tutti gli stati</option>
+          <option value="pending">In Attesa</option>
+          <option value="confirmed">Confermata</option>
+          <option value="in_progress">In Lavorazione</option>
+          <option value="quality_check">Controllo Qualità</option>
+          <option value="ready">Pronta</option>
+          <option value="completed">Completata</option>
+          <option value="cancelled">Cancellata</option>
+        </select>
+      </div>
+      <div class="admin-table-wrapper">
         <div class="overflow-x-auto">
           <table class="table-base">
             <thead>
-              <tr class="border-b border-[#222222]">
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">ID</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Utente</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">File</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Colore</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Priorità</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Stato</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Data</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Azioni</th>
+              <tr>
+                <th>Codice</th>
+                <th>Utente</th>
+                <th>File</th>
+                <th>Colore</th>
+                <th>Priorità</th>
+                <th>Stato</th>
+                <th>Data</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody id="requests-table">
-              <!-- Popolato dinamicamente -->
-            </tbody>
+            <tbody id="orders-table"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- View: Utenti -->
+    <!-- Users View -->
     <div id="view-users" class="view-content hidden">
-      <div class="mb-8 flex items-center justify-between">
+      <div class="admin-page-header flex items-start justify-between">
         <div>
-          <h1 class="text-3xl font-semibold text-white mb-2">Gestione Utenti</h1>
-          <p class="text-[#a0a0a0]">Crea e gestisci gli account utente</p>
+          <h1>Utenti</h1>
+          <p>Gestione degli account utente</p>
         </div>
-        <button id="add-user-btn" class="admin-btn admin-btn-primary px-4 py-2 text-black font-semibold rounded-lg">
-          Aggiungi Utente
+        <button id="add-user-btn" class="admin-btn admin-btn-primary">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          Nuovo Utente
         </button>
       </div>
-
-      <!-- Tabella utenti - Glassmorphism Premium -->
-      <div class="card p-6">
+      <div class="admin-table-wrapper">
         <div class="overflow-x-auto">
           <table class="table-base">
             <thead>
-              <tr class="border-b border-[#222222]">
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">ID</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Nome</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">User ID</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Piano</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Crediti</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Stato</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Creato da</th>
-                <th class="text-left py-3 px-4 text-[#a0a0a0] text-sm font-medium">Azioni</th>
+              <tr>
+                <th>Utente</th>
+                <th>User ID</th>
+                <th>Piano</th>
+                <th>Crediti</th>
+                <th>Stato</th>
+                <th>Registrato</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody id="users-table">
-              <!-- Popolato dinamicamente -->
-            </tbody>
+            <tbody id="users-table"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- View: Colori PLA -->
+    <!-- Colors View -->
     <div id="view-colors" class="view-content hidden">
-      <div class="mb-8 flex items-center justify-between">
+      <div class="admin-page-header flex items-start justify-between">
         <div>
-          <h1 class="text-3xl font-semibold text-white mb-2">Gestione Colori PLA</h1>
-          <p class="text-[#a0a0a0]">Gestisci la libreria dei colori disponibili</p>
+          <h1>Colori PLA</h1>
+          <p>Gestione dei colori disponibili per la stampa</p>
         </div>
-        <button id="add-color-btn" class="admin-btn admin-btn-primary px-4 py-2 text-black font-semibold rounded-lg">
-          Aggiungi Colore
+        <button id="add-color-btn" class="admin-btn admin-btn-primary">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Nuovo Colore
         </button>
       </div>
-
-      <!-- Griglia colori - Glassmorphism Premium -->
-      <div id="colors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Popolato dinamicamente -->
-      </div>
+      <div id="colors-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
     </div>
 
-    <!-- View: Piani -->
+    <!-- Plans View -->
     <div id="view-plans" class="view-content hidden">
-      <div class="mb-8">
-        <h1 class="text-3xl font-semibold text-white mb-2">Piani</h1>
-        <p class="text-[#a0a0a0]">Visualizza i piani disponibili</p>
+      <div class="admin-page-header">
+        <h1>Piani</h1>
+        <p>Panoramica dei piani disponibili</p>
       </div>
-
-      <!-- Griglia piani - Glassmorphism Premium -->
-      <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Popolato dinamicamente -->
-      </div>
+      <div id="plans-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
 
-    <!-- View: Impostazioni -->
+    <!-- Settings View -->
     <div id="view-settings" class="view-content hidden">
-      <div class="mb-8">
-        <h1 class="text-3xl font-semibold text-white mb-2">Impostazioni</h1>
-        <p class="text-[#a0a0a0]">Gestisci il database e le impostazioni</p>
+      <div class="admin-page-header">
+        <h1>Impostazioni</h1>
+        <p>Backup e gestione del database</p>
       </div>
-
-      <div class="space-y-6">
-        <!-- Backup DB - Glassmorphism Premium -->
-        <div class="card p-6">
-          <h2 class="text-lg font-semibold text-white mb-4">Backup Database</h2>
-          <div class="flex gap-4">
-            <button id="export-db-settings-btn" class="glass glass-hover px-4 py-2 text-white rounded-xl border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all">
-              Esporta Database
+      <div class="space-y-4">
+        <div class="card p-5">
+          <h2 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-[#00d4aa]"></i>
+            Esporta Database
+          </h2>
+          <p class="text-xs text-[#55556a] mb-3">Scarica una copia del database SQLite o in formato JSON</p>
+          <div class="flex gap-3">
+            <button id="export-db-btn" class="admin-btn admin-btn-secondary">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Esporta .db
             </button>
-            <label class="glass glass-hover px-4 py-2 text-white rounded-xl border border-white/10 hover:border-[#00d4aa]/50 hover:text-[#00d4aa] transition-all cursor-pointer">
-              Importa DB
-              <input type="file" id="import-db-input" accept=".db" class="hidden">
-            </label>
+            <button id="export-json-btn" class="admin-btn admin-btn-secondary">
+              <i data-lucide="file-json" class="w-4 h-4"></i>
+              Esporta JSON
+            </button>
           </div>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="upload" class="w-4 h-4 text-[#6366f1]"></i>
+            Importa Database
+          </h2>
+          <p class="text-xs text-[#55556a] mb-3">Carica un file .db per ripristinare il database</p>
+          <label class="admin-btn admin-btn-secondary cursor-pointer inline-flex">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            Importa .db
+            <input type="file" id="import-db-input" accept=".db" class="hidden">
+          </label>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i>
+            Reset Database
+          </h2>
+          <p class="text-xs text-[#55556a] mb-3">Cancella tutti i dati e ripristina il database ai valori iniziali</p>
+          <button id="reset-db-btn" class="btn-danger">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            Reset Completo
+          </button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Modal dettagli richiesta - Glassmorphism Premium -->
-  <div id="request-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
-    <div class="modal-card max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-      <div class="p-6 border-b border-white/10 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">Dettagli Richiesta</h2>
-        <button id="close-modal-btn" class="text-[#666666] hover:text-[#00d4aa] transition-colors">
-          <i data-lucide="x" class="w-6 h-6"></i>
+  <!-- Order Detail Modal -->
+  <div id="order-modal" class="modal-overlay">
+    <div class="modal-card max-w-lg">
+      <div class="p-5 border-b border-white/[0.06] flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Dettagli Ordine</h2>
+        <button id="close-order-modal" class="btn-icon">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-6" id="modal-content">
-        <!-- Popolato dinamicamente -->
-      </div>
+      <div class="p-5" id="order-modal-content"></div>
     </div>
   </div>
 
-  <!-- Modal aggiungi utente - Glassmorphism Premium -->
-  <div id="user-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
-    <div class="modal-card max-w-md w-full">
-      <div class="p-6 border-b border-white/10 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">Aggiungi Utente</h2>
-        <button id="close-user-modal-btn" class="text-[#666666] hover:text-[#00d4aa] transition-colors">
-          <i data-lucide="x" class="w-6 h-6"></i>
+  <!-- Add User Modal -->
+  <div id="user-modal" class="modal-overlay">
+    <div class="modal-card max-w-sm">
+      <div class="p-5 border-b border-white/[0.06] flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Nuovo Utente</h2>
+        <button id="close-user-modal" class="btn-icon">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-6">
-        <form id="add-user-form" class="space-y-4">
+      <div class="p-5">
+        <form id="add-user-form" class="space-y-3">
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Nome</label>
-            <input type="text" id="new-user-name" required class="input-base w-full">
+            <label class="form-label">Nome</label>
+            <input type="text" id="new-user-name" required class="input-base">
           </div>
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">User ID</label>
-            <input type="text" id="new-user-id" required class="input-base w-full">
+            <label class="form-label">User ID</label>
+            <input type="text" id="new-user-id" required class="input-base">
           </div>
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Password</label>
-            <input type="password" id="new-user-password" required class="input-base w-full">
+            <label class="form-label">Password</label>
+            <input type="password" id="new-user-password" required class="input-base">
           </div>
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Piano</label>
-            <select id="new-user-plan" required class="select-base w-full">
-              <option value="1">Starter</option>
-              <option value="2">Basic</option>
-              <option value="3">Pro</option>
-              <option value="4">Advanced</option>
-              <option value="5">Enterprise</option>
-            </select>
+            <label class="form-label">Piano</label>
+            <select id="new-user-plan" required class="select-base" id="new-user-plan-select"></select>
           </div>
-          <button type="submit" class="admin-btn admin-btn-primary w-full py-3 text-black font-semibold rounded-lg">
-            Crea Utente
-          </button>
+          <button type="submit" class="btn-primary w-full py-2.5 text-sm">Crea Utente</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Modal aggiungi colore - Glassmorphism Premium -->
-  <div id="color-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
-    <div class="modal-card max-w-md w-full">
-      <div class="p-6 border-b border-white/10 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">Aggiungi Colore</h2>
-        <button id="close-color-modal-btn" class="text-[#666666] hover:text-[#00d4aa] transition-colors">
-          <i data-lucide="x" class="w-6 h-6"></i>
+  <!-- Add Color Modal -->
+  <div id="color-modal" class="modal-overlay">
+    <div class="modal-card max-w-sm">
+      <div class="p-5 border-b border-white/[0.06] flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Nuovo Colore</h2>
+        <button id="close-color-modal" class="btn-icon">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-6">
-        <form id="add-color-form" class="space-y-4">
+      <div class="p-5">
+        <form id="add-color-form" class="space-y-3">
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Nome Colore</label>
-            <input type="text" id="new-color-name" required class="input-base w-full">
+            <label class="form-label">Nome Colore</label>
+            <input type="text" id="new-color-name" required class="input-base">
           </div>
           <div>
-            <label class="block text-sm font-medium text-[#a0a0a0] mb-2">Codice Hex</label>
-            <input type="color" id="new-color-hex" required class="input-base w-full h-12 rounded-lg cursor-pointer">
+            <label class="form-label">Codice Hex</label>
+            <input type="color" id="new-color-hex" required class="input-base h-12 cursor-pointer">
           </div>
-          <button type="submit" class="admin-btn admin-btn-primary w-full py-3 text-black font-semibold rounded-lg">
-            Aggiungi Colore
-          </button>
+          <button type="submit" class="btn-primary w-full py-2.5 text-sm">Aggiungi Colore</button>
         </form>
       </div>
     </div>
   </div>
 
   <!-- Toast container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[200] space-y-2"></div>
 
-  <!-- Script admin -->
   <script src="js/auth.js"></script>
   <script src="js/db.js"></script>
   <script src="js/storage.js"></script>
-  <!-- Script effetti premium -->
-  <script src="js/effects.js"></script>
   <script src="js/pages/page-admin.js"></script>
 </body>
 </html>

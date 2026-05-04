@@ -1,765 +1,260 @@
 /* ========================================
-   ANIMATIONS.CSS - Motion Design
+   ANIMATIONS.CSS - Motion Design v2.0
    ======================================== */
 
 /* ========================================
-   HERO SQUARES ANIMATION
+   HERO GRID ANIMATION
    ======================================== */
 
-/* Container griglia quadrati hero */
-.hero-squares-grid {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 50px);
-  grid-template-rows: repeat(auto-fill, 50px);
-  gap: 5px;
-  opacity: 0.4;
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
   z-index: 0;
   pointer-events: none;
-  filter: blur(8px);
-}
-
-/* Singolo quadrato */
-.hero-square {
-  background-color: #151515;
-  border-radius: 4px;
-  transition: background-color 0.8s ease, transform 0.3s ease;
-}
-
-/* Quadrato colorato (attivo) */
-.hero-square.active {
-  background-color: #00d4aa;
-}
-
-/* Varianti colore per quadrati */
-.hero-square.color-cyan { background-color: #00a8ff; }
-.hero-square.color-purple { background-color: #8b5cf6; }
-.hero-square.color-orange { background-color: #f59e0b; }
-
-/* Responsive: quadrati più piccoli su mobile */
-@media (max-width: 768px) {
-  .hero-squares-grid {
-    grid-template-columns: repeat(auto-fill, 35px);
-    grid-template-rows: repeat(auto-fill, 35px);
-    gap: 5px;
-    filter: blur(6px);
-  }
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
 }
 
 /* ========================================
-   ICON ANIMATIONS
+   FADE & SLIDE ANIMATIONS
    ======================================== */
 
-/* Icon bounce on hover */
-.icon-bounce:hover {
-  animation: iconBounce 0.5s ease;
+.animate-fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease forwards;
 }
 
-@keyframes iconBounce {
+.animate-fade-in-up {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+.animate-fade-in-up-delay-1 {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease 0.1s forwards;
+}
+
+.animate-fade-in-up-delay-2 {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease 0.2s forwards;
+}
+
+.animate-fade-in-up-delay-3 {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease 0.3s forwards;
+}
+
+.animate-fade-in-scale {
+  opacity: 0;
+  transform: scale(0.95);
+  animation: fadeInScale 0.5s ease 0.4s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ========================================
+   SCROLL REVEAL
+   ======================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.95) translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal-scale.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Staggered children */
+.stagger-children .reveal:nth-child(1) { transition-delay: 0ms; }
+.stagger-children .reveal:nth-child(2) { transition-delay: 80ms; }
+.stagger-children .reveal:nth-child(3) { transition-delay: 160ms; }
+.stagger-children .reveal:nth-child(4) { transition-delay: 240ms; }
+.stagger-children .reveal:nth-child(5) { transition-delay: 320ms; }
+.stagger-children .reveal:nth-child(6) { transition-delay: 400ms; }
+
+/* ========================================
+   FLOATING ANIMATION
+   ======================================== */
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-12px); }
 }
 
-/* Icon rotate on hover */
-.icon-rotate:hover {
-  animation: iconRotate 0.5s ease;
+.float-slow {
+  animation: float 8s ease-in-out infinite;
 }
 
-@keyframes iconRotate {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+/* ========================================
+   PULSE & GLOW
+   ======================================== */
+
+.pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
 }
 
-/* Icon pulse on hover */
-.icon-pulse:hover {
-  animation: iconPulse 1s ease infinite;
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 170, 0.1); }
+  50% { box-shadow: 0 0 40px rgba(0, 212, 170, 0.25); }
 }
 
-@keyframes iconPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.2); opacity: 0.8; }
+.pulse-border {
+  animation: pulseBorder 3s ease-in-out infinite;
+}
+
+@keyframes pulseBorder {
+  0%, 100% { border-color: rgba(0, 212, 170, 0.2); }
+  50% { border-color: rgba(0, 212, 170, 0.5); }
+}
+
+/* ========================================
+   GRADIENT ANIMATIONS
+   ======================================== */
+
+.gradient-shift {
+  background-size: 200% 200%;
+  animation: gradientShift 6s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--gradient-primary);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.gradient-border:hover::after {
+  opacity: 0.5;
+}
+
+/* ========================================
+   VIEW TRANSITIONS
+   ======================================== */
+
+.view-content {
+  will-change: transform, opacity;
+}
+
+.view-enter {
+  animation: viewEnter 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.view-exit {
+  animation: viewExit 200ms ease both;
+}
+
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes viewExit {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(4px); }
+}
+
+/* ========================================
+   COUNTER ANIMATION
+   ======================================== */
+
+.counter-value {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ========================================
    MICRO-INTERACTIONS
    ======================================== */
 
-/* Ripple effect per bottoni */
-.btn-ripple {
-  position: relative;
-  overflow: hidden;
+.hover-lift {
+  transition: transform var(--transition-base);
 }
 
-.btn-ripple::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+.hover-lift:hover {
+  transform: translateY(-4px);
 }
 
-.btn-ripple:active::after {
-  width: 300px;
-  height: 300px;
+.hover-scale {
+  transition: transform var(--transition-fast);
 }
 
-/* Focus ring migliorato */
-*:focus-visible {
-  outline: 2px solid #00d4aa;
-  outline-offset: 2px;
-}
-
-/* Selection color */
-::selection {
-  background-color: #00d4aa;
-  color: #000000;
+.hover-scale:hover {
+  transform: scale(1.02);
 }
 
 /* ========================================
-   SCROLL EFFECTS
+   REDUCED MOTION
    ======================================== */
 
-/* Smooth scroll per tutto il documento */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Hide scrollbar ma mantieni funzionalità */
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Custom scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #0a0a0a;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #333333;
-  border-radius: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #00d4aa;
-}
-
-/* ========================================
-   LOADING STATES
-   ======================================== */
-
-/* Shimmer effect per skeleton loading */
-.shimmer {
-  background: linear-gradient(90deg, #1a1a1a 25%, #222222 50%, #1a1a1a 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Spinner customizzato */
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #333333;
-  border-top-color: #00d4aa;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Progress bar animata */
-.progress-bar {
-  height: 4px;
-  background: #333333;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #00d4aa, #00a8ff);
-  border-radius: 2px;
-  animation: progressAnimation 2s ease-in-out infinite;
-}
-
-@keyframes progressAnimation {
-  0% { width: 0%; }
-  50% { width: 70%; }
-  100% { width: 100%; }
-}
-
-/* ========================================
-   SPECIAL EFFECTS
-   ======================================== */
-
-/* Neon glow per elementi importanti */
-.neon-glow {
-  text-shadow: 0 0 10px rgba(0, 212, 170, 0.5),
-               0 0 20px rgba(0, 212, 170, 0.3),
-               0 0 30px rgba(0, 212, 170, 0.2);
-}
-
-/* Glow hover per elementi interattivi */
-.glow-hover {
-  transition: all 0.3s ease;
-}
-
-.glow-hover:hover {
-  box-shadow: 0 0 20px rgba(0, 212, 170, 0.4),
-              0 0 40px rgba(0, 212, 170, 0.2);
-  transform: translateY(-2px);
-}
-
-/* Neon text glow per titoli */
-.neon-text {
-  text-shadow: 0 0 5px rgba(0, 212, 170, 0.8),
-               0 0 10px rgba(0, 212, 170, 0.6),
-               0 0 15px rgba(0, 212, 170, 0.4);
-  animation: neonPulse 2s ease-in-out infinite alternate;
-}
-
-@keyframes neonPulse {
-  from {
-    text-shadow: 0 0 5px rgba(0, 212, 170, 0.8),
-                 0 0 10px rgba(0, 212, 170, 0.6),
-                 0 0 15px rgba(0, 212, 170, 0.4);
-  }
-  to {
-    text-shadow: 0 0 10px rgba(0, 212, 170, 1),
-                 0 0 20px rgba(0, 212, 170, 0.8),
-                 0 0 30px rgba(0, 212, 170, 0.6);
-  }
-}
-
-/* Border glow per input e form elements */
-.border-glow:focus {
-  outline: none;
-  border-color: #00d4aa;
-  box-shadow: 0 0 10px rgba(0, 212, 170, 0.5),
-              0 0 20px rgba(0, 212, 170, 0.3);
-}
-
-/* Gradient text per CTA buttons */
-.gradient-text {
-  background: linear-gradient(135deg, #00d4aa, #00a8ff, #8b5cf6);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradientText 3s ease infinite;
-}
-
-@keyframes gradientText {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Gradient mesh per sfondi decorativi */
-.gradient-mesh {
-  background: 
-    radial-gradient(at 40% 20%, rgba(0, 212, 170, 0.3) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, rgba(0, 168, 255, 0.2) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, rgba(139, 92, 246, 0.2) 0px, transparent 50%),
-    radial-gradient(at 80% 50%, rgba(245, 158, 11, 0.2) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(0, 212, 170, 0.3) 0px, transparent 50%);
-  background-size: 100% 100%;
-  animation: gradientMesh 10s ease infinite;
-}
-
-@keyframes gradientMesh {
-  0%, 100% { background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%, 0% 0%; }
-  50% { background-position: 100% 0%, 0% 0%, 100% 100%, 0% 100%, 100% 0%; }
-}
-
-/* Spotlight effect su hover per card */
-.spotlight-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.spotlight-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.1), transparent);
-  transition: left 0.5s ease;
-}
-
-.spotlight-card:hover::before {
-  left: 100%;
-}
-
-/* Beam effect per navigazione */
-.beam-effect {
-  position: relative;
-}
-
-.beam-effect::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #00d4aa, transparent);
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-}
-
-.beam-effect:hover::after {
-  width: 100%;
-}
-
-/* ========================================
-   PARTICLE EFFECTS
-   ======================================== */
-
-/* Particelle che fluttuano nell'hero */
-.particle-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.particle {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: #00d4aa;
-  border-radius: 50%;
-  opacity: 0.6;
-  animation: particleFloat 15s infinite linear;
-}
-
-@keyframes particleFloat {
-  0% {
-    transform: translateY(100vh) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.6;
-  }
-  90% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translateY(-100vh) rotate(720deg);
-    opacity: 0;
-  }
-}
-
-/* Sparkle effect per elementi premium */
-.sparkle {
-  position: relative;
-}
-
-.sparkle::before,
-.sparkle::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: #00d4aa;
-  border-radius: 50%;
-  opacity: 0;
-  animation: sparkle 2s infinite;
-}
-
-.sparkle::before {
-  top: -5px;
-  left: -5px;
-  animation-delay: 0s;
-}
-
-.sparkle::after {
-  top: -5px;
-  right: -5px;
-  animation-delay: 1s;
-}
-
-@keyframes sparkle {
-  0%, 100% {
-    opacity: 0;
-    transform: scale(0);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* Confetti per azioni positive */
-.confetti {
-  position: fixed;
-  width: 10px;
-  height: 10px;
-  background: #00d4aa;
-  top: -10px;
-  animation: confettiFall 3s ease-out forwards;
-}
-
-@keyframes confettiFall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(720deg);
-    opacity: 0;
-  }
-}
-
-/* Border gradient animato */
-.border-gradient-animated {
-  position: relative;
-  background: #111111;
-  border-radius: 12px;
-}
-
-.border-gradient-animated::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
-  background: linear-gradient(45deg, #00d4aa, #00a8ff, #8b5cf6, #f59e0b);
-  background-size: 400% 400%;
-  border-radius: 14px;
-  z-index: -1;
-  animation: borderGradient 3s ease infinite;
-}
-
-@keyframes borderGradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Float animation per elementi decorativi */
-.float {
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-/* Pulse animation per call-to-action */
-.pulse {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-/* ========================================
-   ON-LOAD ANIMATIONS (Hero)
-   ======================================== */
-
-/* Fade-in + slide-up base */
-.animate-fade-in-up {
-  /* Opacità iniziale 0 */
-  opacity: 0;
-  /* Translate Y iniziale */
-  transform: translateY(30px);
-  /* Animazione */
-  animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-/* Fade-in + slide-up con delay 0.1s */
-.animate-fade-in-up-delay-1 {
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
-}
-
-/* Fade-in con delay 0.2s */
-.animate-fade-in-up-delay-2 {
-  opacity: 0;
-  transform: translateY(0);
-  animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
-}
-
-/* Fade-in + scale con delay 0.3s */
-.animate-fade-in-scale-delay-3 {
-  opacity: 0;
-  transform: scale(0.9);
-  animation: fadeInScale 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
-}
-
-/* Fade-in + scale con delay 0.35s */
-.animate-fade-in-scale-delay-35 {
-  opacity: 0;
-  transform: scale(0.9);
-  animation: fadeInScale 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
-}
-
-/* Fade-in + slide-up hero 3D con delay 0.4s */
-.animate-fade-in-up-hero-3d {
-  opacity: 0;
-  transform: translateY(40px);
-  animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
-}
-
-/* Keyframes fadeInUp */
-@keyframes fadeInUp {
-  to {
-    /* Opacità 1 */
-    opacity: 1;
-    /* Translate Y 0 */
-    transform: translateY(0);
-  }
-}
-
-/* Keyframes fadeIn */
-@keyframes fadeIn {
-  to {
-    /* Opacità 1 */
-    opacity: 1;
-  }
-}
-
-/* Keyframes fadeInScale */
-@keyframes fadeInScale {
-  to {
-    /* Opacità 1 */
-    opacity: 1;
-    /* Scale 1 */
-    transform: scale(1);
-  }
-}
-
-/* ========================================
-   ON-SCROLL ANIMATIONS (Intersection Observer)
-   ======================================== */
-
-/* Classe per trigger on-scroll */
-.animate-on-scroll {
-  /* Opacità iniziale 0 */
-  opacity: 0;
-  /* Translate Y iniziale */
-  transform: translateY(20px);
-  /* Transizione */
-  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Quando visibile */
-.animate-on-scroll.visible {
-  /* Opacità 1 */
-  opacity: 1;
-  /* Translate Y 0 */
-  transform: translateY(0);
-}
-
-/* Scale on-scroll */
-.animate-scale-on-scroll {
-  opacity: 0;
-  transform: scale(0.95);
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.animate-scale-on-scroll.visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* ========================================
-   SPECIAL ANIMATIONS
-   ======================================== */
-
-/* Gradient mesh pulsazione (hero) */
-.animate-gradient-pulse {
-  animation: gradientPulse 4s ease-in-out infinite;
-}
-
-@keyframes gradientPulse {
-  0%, 100% {
-    /* Opacità 8% */
-    opacity: 0.08;
-  }
-  50% {
-    /* Opacità 12% */
-    opacity: 0.12;
-  }
-}
-
-/* Float verticale (hero 3D) */
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    /* Translate Y 0 */
-    transform: translateY(0);
-  }
-  50% {
-    /* Translate Y -10px */
-    transform: translateY(-10px);
-  }
-}
-
-/* Accordion icon rotate */
-.accordion-icon {
-  transition: transform 0.3s ease;
-}
-
-.accordion-icon.open {
-  /* Rotate 180deg */
-  transform: rotate(180deg);
-}
-
-/* Accordion content max-height (classe faq-content per compatibilità HTML) */
-.faq-content {
-  /* Max height 0 */
-  max-height: 0;
-  /* Opacità 0 */
-  opacity: 0;
-  /* Overflow hidden */
-  overflow: hidden;
-  /* Transizione */
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-}
-
-.faq-content.open {
-  /* Max height auto */
-  max-height: 500px;
-  /* Opacità 1 */
-  opacity: 1;
-}
-
-/* ========================================
-   PREFERS-REDUCED-MOTION
-   ======================================== */
-
-/* Rispetto preferenza ridotta motion */
 @media (prefers-reduced-motion: reduce) {
-  /* Disabilito tutte le animazioni */
-  *,
-  *::before,
-  *::after {
-    /* Animation duration 0 */
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
-    /* Animation iteration count 1 */
     animation-iteration-count: 1 !important;
-    /* Transition duration 0 */
     transition-duration: 0.01ms !important;
-    /* Scroll behavior auto */
-    scroll-behavior: auto !important;
   }
   
-  /* Rimuovo transform hover */
-  .btn-primary:hover,
-  .btn-secondary:hover,
-  .card:hover {
+  .float, .float-slow, .pulse-glow, .pulse-border, .gradient-shift {
+    animation: none !important;
+  }
+  
+  .reveal, .reveal-scale {
+    opacity: 1 !important;
     transform: none !important;
   }
   
-  /* Rimuovo scale hover */
-  .hover\:scale-102:hover {
-    transform: none !important;
-  }
-  
-  /* Rimuovo float */
-  .animate-float {
-    animation: none;
-  }
-  
-  /* Rimuovo gradient pulse */
-  .animate-gradient-pulse {
-    animation: none;
-  }
-}
-
-/* ========================================
-   UTILITY ANIMATIONS
-   ======================================== */
-
-/* Spin (loading) */
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    /* Rotate 0 */
-    transform: rotate(0deg);
-  }
-  to {
-    /* Rotate 360deg */
-    transform: rotate(360deg);
-  }
-}
-
-/* Bounce (CTA) */
-.animate-bounce {
-  animation: bounce 1s infinite;
-}
-
-@keyframes bounce {
-  0%, 100% {
-    /* Translate Y 0 */
-    transform: translateY(0);
-  }
-  50% {
-    /* Translate Y -5px */
-    transform: translateY(-5px);
-  }
-}
-
-/* Shake (error) */
-.animate-shake {
-  animation: shake 0.5s ease-in-out;
-}
-
-@keyframes shake {
-  0%, 100% {
-    /* Translate X 0 */
-    transform: translateX(0);
-  }
-  25% {
-    /* Translate X -5px */
-    transform: translateX(-5px);
-  }
-  75% {
-    /* Translate X 5px */
-    transform: translateX(5px);
-  }
+  html { scroll-behavior: auto; }
 }

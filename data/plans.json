@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Starter",
+    "credits": 10,
+    "monthly_requests": 5,
+    "priority_level": 1,
+    "support_level": "email"
+  },
+  {
+    "id": 2,
+    "name": "Basic",
+    "credits": 25,
+    "monthly_requests": 10,
+    "priority_level": 2,
+    "support_level": "email"
+  },
+  {
+    "id": 3,
+    "name": "Pro",
+    "credits": 50,
+    "monthly_requests": 20,
+    "priority_level": 3,
+    "support_level": "chat"
+  },
+  {
+    "id": 4,
+    "name": "Advanced",
+    "credits": 100,
+    "monthly_requests": 50,
+    "priority_level": 4,
+    "support_level": "chat"
+  },
+  {
+    "id": 5,
+    "name": "Enterprise",
+    "credits": 250,
+    "monthly_requests": -1,
+    "priority_level": 5,
+    "support_level": "priority"
+  }
+]

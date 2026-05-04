@@ -1,0 +1,14 @@
+[
+  { "id": 1, "name": "Bianco", "hex_code": "#FFFFFF", "available": true },
+  { "id": 2, "name": "Nero", "hex_code": "#1A1A1A", "available": true },
+  { "id": 3, "name": "Rosso", "hex_code": "#E53E3E", "available": true },
+  { "id": 4, "name": "Blu", "hex_code": "#3182CE", "available": true },
+  { "id": 5, "name": "Verde", "hex_code": "#38A169", "available": true },
+  { "id": 6, "name": "Giallo", "hex_code": "#ECC94B", "available": true },
+  { "id": 7, "name": "Arancione", "hex_code": "#ED8936", "available": true },
+  { "id": 8, "name": "Viola", "hex_code": "#805AD5", "available": true },
+  { "id": 9, "name": "Rosa", "hex_code": "#ED64A6", "available": true },
+  { "id": 10, "name": "Grigio", "hex_code": "#A0AEC0", "available": true },
+  { "id": 11, "name": "Azzurro", "hex_code": "#63B3ED", "available": true },
+  { "id": 12, "name": "Verde Lime", "hex_code": "#68D391", "available": true }
+]

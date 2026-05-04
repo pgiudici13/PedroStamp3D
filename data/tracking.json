@@ -1,0 +1,55 @@
+{
+  "tracking_events": [],
+  "next_id": 1,
+  "statuses": {
+    "pending": {
+      "label": "In Attesa",
+      "description": "La richiesta è stata ricevuta e sarà lavorata a breve",
+      "color": "#f59e0b",
+      "icon": "clock",
+      "order": 1
+    },
+    "confirmed": {
+      "label": "Confermata",
+      "description": "La richiesta è stata confermata dall'admin",
+      "color": "#3b82f6",
+      "icon": "check-circle",
+      "order": 2
+    },
+    "in_progress": {
+      "label": "In Lavorazione",
+      "description": "La stampa è in corso",
+      "color": "#8b5cf6",
+      "icon": "settings",
+      "order": 3
+    },
+    "quality_check": {
+      "label": "Controllo Qualità",
+      "description": "La stampa è completata e in fase di controllo",
+      "color": "#06b6d4",
+      "icon": "search",
+      "order": 4
+    },
+    "ready": {
+      "label": "Pronta",
+      "description": "La stampa è pronta per il ritiro",
+      "color": "#22c55e",
+      "icon": "package",
+      "order": 5
+    },
+    "completed": {
+      "label": "Completata",
+      "description": "La stampa è stata ritirata",
+      "color": "#00d4aa",
+      "icon": "check-circle-2",
+      "order": 6
+    },
+    "cancelled": {
+      "label": "Cancellata",
+      "description": "La richiesta è stata cancellata",
+      "color": "#ef4444",
+      "icon": "x-circle",
+      "order": -1
+    }
+  }
+}
